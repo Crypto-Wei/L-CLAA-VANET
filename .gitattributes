@@ -1,0 +1,8 @@
+# Keep the original CRLF or LF bytes in the measured data and integrity list.
+* text=auto eol=lf
+data/** -text
+*.pdf binary
+*.png binary
+*.bin binary
+SHA256SUMS text eol=lf
+
