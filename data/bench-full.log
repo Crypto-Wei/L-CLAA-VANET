@@ -1,0 +1,23 @@
+L-CLAA  |  CPU timings  |  64-byte payloads  |  virtual clock
+profile=full  n=512  m=25600  q=2^25  k=512  s_key=2048  s_sign=2^48
+[PASS] Setup and trapdoor check. Setup 11108.862 ms
+[PASS] 10 keys, 100 individual signatures
+[PASS] 20 keys, 200 individual signatures
+[PASS] 30 keys, 300 individual signatures
+[PASS] 40 keys, 400 individual signatures
+[PASS] 50 keys, 500 individual signatures
+[PASS] 60 keys, 600 individual signatures
+[PASS] 70 keys, 700 individual signatures
+[PASS] 80 keys, 800 individual signatures
+[PASS] 90 keys, 900 individual signatures
+[PASS] 100 keys, 1000 individual signatures
+Mean issue 1645.392 ms | sign 12.695 ms | verify 1.636 ms | trials 2.681
+[PASS] 6 encoded batches decoded and verified
+ count    sequential ms    aggregate + verify ms    speedup
+     1            1.677                    1.693      0.990x
+    20           34.004                    9.300      3.656x
+    40           67.813                   17.315      3.916x
+    60          105.661                   25.262      4.183x
+    80          138.285                   33.583      4.118x
+   100          173.728                   41.625      4.174x
+RESULT: 100 keys | 1000 signatures | 180 paired runs | ALL PASS

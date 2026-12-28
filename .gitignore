@@ -1,0 +1,27 @@
+# Local builds and developer files
+/lclaa
+/lclaa-ntl
+/lclaa-san
+*.dSYM/
+*.o
+/.reference/
+.DS_Store
+._*
+~$*
+.vscode/
+.idea/
+.env
+.env.*
+.venv/
+__pycache__/
+*.py[cod]
+.mplconfig/
+
+# Local reruns only. Keep all the checked-in logs and public fixtures under data/.
+/my-run*/
+/my-summary*/
+/my-example*/
+/recomputed/
+/runs/
+/build/
+

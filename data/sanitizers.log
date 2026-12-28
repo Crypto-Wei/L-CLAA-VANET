@@ -1,0 +1,28 @@
+L-CLAA  |  functional checks  |  simulated UTC clock
+profile=small  n=8  m=192  q=2^12  k=512  s_key=256  s_sign=2^26
+[PASS] 01  TA: trapdoor relation A[R;I] = G
+[PASS] 02  two vehicles, three distinct reproducible pseudonyms
+[PASS] 03  TA trace: both aliases resolve to the registered owner
+[PASS] 04  valid key request accepted
+[PASS] 05  invalid key request rejected
+[PASS] 06  stale key request rejected
+[PASS] 07  X = A S1 and A S2 = H2(PID,X)
+[PASS] 08  modified partial key rejected
+[PASS] 09  all three valid signatures accepted (Eq. 6)
+[PASS] 10  changed message rejected
+[PASS] 11  changed signature w rejected
+[PASS] 12  changed signature z rejected
+[PASS] 13  wrong public key rejected
+[PASS] 14  freshness: age 5 accepted, age 6 and future rejected
+[PASS] 15  out-of-range vector rejected
+[PASS] 16  valid three-message aggregate accepted (Eq. 7)
+[PASS] 17  changed payload in aggregate rejected
+[PASS] 18  changed aggregate vector rejected
+[PASS] 19  RSU discards stale and oversized inputs before aggregation
+[PASS] 20  empty batch rejected
+[PASS] 21  binary round trip and re-verification
+[PASS] 22  single-message wire round trip
+[PASS] 23  inconsistent serialized public key rejected
+[PASS] 24  truncated frame rejected
+[PASS] 25  trailing bytes rejected
+RESULT: 25/25 passed  |  n=8  |  NO FAILURES
