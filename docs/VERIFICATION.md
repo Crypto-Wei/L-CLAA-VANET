@@ -1,18 +1,34 @@
-[專題首頁](../README.md) · [安裝與編譯](INSTALLATION.md) · [10頁技術報告](Final_Report.pdf)
+[專題首頁](../README.md) · [安裝與編譯](INSTALLATION.md) · [18頁定稿](Final_Report.pdf)
 
 # 測試、驗證與實驗重現
 
-要查核報告中的數字，先執行第1節。要測試程式能否處理新資料，可依第2至5節進行。所有指令都從專案根目錄執行。
+第1節用Python 3.9以上版本核對既有資料。第2至5節重做原測的功能驗證與效能量測，第6節說明如何重做補測，第7節列出定稿、原稿和資料檔的對應位置。每組指令均從專案根目錄開始執行。
 
 | 查核目標 | 輸入 | 預期結果 | 已保存的實測證據 |
 |---|---|---|---|
-| 報告數據 | 5份原始CSV、公開樣本、紀錄與校驗清單 | 4份統計表相符 | [統計表](../data/summary/) · [統計截圖](../data/screens/terminal-results.png) |
+| 原測數據 | 5份原始CSV、公開樣本、紀錄與校驗清單 | 4份統計表相符 | [統計表](../data/summary/) · [統計截圖](../data/screens/terminal-results.png) |
+| 補測驗章 | 3組系統、30組通報、6種批次 | 2,160次配對，100筆時360次均以聚合較快 | [原始紀錄](../L-CLAA-data/experiment/runs/primary/) · [表6](../L-CLAA-data/summary/by_count.csv) |
+| 補測封裝 | 每批100筆，兩種格式各60次 | 120次解碼及驗章均通過，單矩陣少傳49.90% | [逐組統計](../L-CLAA-data/summary/wire_set.csv) · [表9](../L-CLAA-data/summary/by_format.csv) |
 | C++功能 | 新產生的身分、金鑰與訊息 | 兩種規模各25/25通過 | [縮小規模](../data/test-small.log) · [完整規模](../data/test-full.log) |
 | Python公開驗證 | 公開矩陣、3個單筆封包、1個聚合封包 | 逐筆等式、向量加總與整批等式皆成立 | [固定樣本](../data/example/) · [執行截圖](../data/screens/terminal-test.png) |
 | NTL與GMP驗算 | 測試期間產生的矩陣、金鑰與簽章 | 完整規模的1,536及512個驗章座標相符 | [報告圖3](../data/screens/terminal-full.png) |
 | 效能與封裝 | 100輛車，每輛10則訊息 | 1,000筆簽章、180回合與6種封裝均通過 | [執行紀錄](../data/bench-full.log) · [原始CSV](../data/full/) |
 
-## 1. 核對報告中的固定資料
+## 1. 一次核對原測與補測
+
+```sh
+python3 tools/verify_results.py --all
+```
+
+這個指令檢查根目錄[校驗清單](../SHA256SUMS)中的檔案，再將[獨立ZIP](L-CLAA-data.zip)與[L-CLAA-data目錄](../L-CLAA-data/)逐檔比對，確認其與原專案共用的25個檔案內容一致。接著執行[補測核對程式](../L-CLAA-data/recheck.py)，核對事前計畫、公開樣本、配對及封裝紀錄，重建12張統計表和離線核對頁。預期最後一行如下。
+
+```text
+[PASS] Baseline and supplementary results verified. No new benchmark was run.
+```
+
+下載獨立ZIP後，使用者可在解開的`L-CLAA-data`目錄直接執行`python3 recheck.py`或開啟`數據核對.html`。完整輸出見[核對結果](../L-CLAA-data/核對結果.txt)。資料包保留補測當時使用的程式與目錄，單獨解壓也能運作。
+
+### 只重算原測與核對全專案檔案
 
 ```sh
 python3 tools/verify_results.py --checksums
@@ -99,7 +115,7 @@ python3 tests/verify_public.py my-example --details
 
 新樣本的假名、向量與座標會改變，預期驗證仍通過。請保留`data/example/`供查核原報告。
 
-## 4. 重現第6頁圖3的大整數核對
+## 4. 重現定稿第9頁圖3的大整數核對
 
 依[安裝指南](INSTALLATION.md)建置`lclaa-ntl`後執行下列指令。
 
@@ -124,7 +140,7 @@ RESULT: 25/25 passed  |  n=512  |  NO FAILURES
 
 [縮小規模截圖](../data/screens/terminal-test.png)同時列出大整數核對與Python結果。[完整規模截圖](../data/screens/terminal-full.png)使用`lclaa-ntl test full`。一般版及快速示範不會列出大整數核對行。
 
-## 5. 重新量測效能
+## 5. 重新執行原測
 
 ```sh
 make
@@ -147,16 +163,45 @@ diff data/full/wire.csv my-run/wire.csv
 
 若已安裝繪圖套件，可以`.venv/bin/python tools/plot.py my-run my-summary`重畫本次實驗的圖表。原始報告圖表保留在`data/figures/`。
 
-## 6. 從報告追查原始資料
+## 6. 重做三組補測
 
-| 報告位置 | 可直接核對的內容 | 程式與資料 |
+核對定稿的數字只需第1節。若要取得另一組量測，請依[安裝指南](INSTALLATION.md)準備macOS與C++20環境，為結果使用新目錄。完整量測分三次啟動，過程會重新建立系統、車輛金鑰與簽章。
+
+```sh
+cd L-CLAA-data/experiment
+make study
+bash run-groups.sh new-results
+cd ..
+python3 summarize.py experiment/new-results --export new-tables
+```
+
+每次啟動應產生以下結果行，三次合計3,000筆簽章、2,160筆驗章配對和120筆封裝觀測。程式在配對計時後才進行封裝量測。新量測的時間會隨隨機取樣與電腦負載變動。
+
+```text
+RESULT: 100 keys | 1000 signatures | 720 timed pairs | 40 frames | ALL PASS
+```
+
+- [第1組](../L-CLAA-data/experiment/runs/primary/group-1/)、[第2組](../L-CLAA-data/experiment/runs/primary/group-2/)及[第3組](../L-CLAA-data/experiment/runs/primary/group-3/)各有6份CSV。`pairs.csv`列出兩條驗章路徑的先後、時間與批次大小。`wire.csv`記錄封裝、編碼、解碼與解碼後的驗章。
+- 每組的`keys.csv`只有組別、車號、三段計時及有效旗標。`setup.csv`與`sets.csv`保存參數及可比對的摘要。車輛簽章的輸入設計另見[合成通報](../L-CLAA-data/data/payloads.csv)。
+- 核對封包長度時比較`wire.csv`的`bundle_bytes`。兩種格式的`individual_bytes`均為原測雙矩陣逐筆封裝總長。用`python3 L-CLAA-data/tests/verify_x.py`可從專案根目錄核對小型單矩陣樣本及還原後的雙矩陣封包。
+- [離線核對頁](../L-CLAA-data/數據核對.html)可於下載後直接開啟。[補測說明](../L-CLAA-data/README.txt)另列出標頭檔比對、測試樣本重建與逐表重算方式。
+
+## 7. 定稿、原測稿與原始資料對照
+
+[定稿](Final_Report.pdf)共18頁，以下使用印在頁尾的頁碼。PDF閱讀器將封面列為第1頁，因此內頁第9頁是檔案中的第10頁。[10頁原測稿](archive/Report_v1.0.0.pdf)與v1.0.0的配對量測供核對早期結果。
+
+| 定稿內頁 | 10頁原測稿 | 核對內容與原始資料 |
 |---|---|---|
-| 第3、4頁圖1與圖2 | 角色、金鑰與兩條驗章路徑 | [架構圖](images/architecture.png) · [流程圖](images/verification.png) · [協定程式](../src/protocol.hpp) |
-| 第5頁表2 | 參數、時間窗及取樣設定 | [參數設定](../src/core.hpp) · [執行設定](../data/full/setup.csv) |
-| 第6頁表3與圖3 | 測試統計、大整數驗算與固定範例 | [測試紀錄](../data/test-full.log) · [公開樣本](../data/example/) |
-| 第7頁表4 | 安全需求與功能測試對應 | [25項測試](../tests/checks.hpp) |
-| 第8頁表5與圖4 | 金鑰、簽章、驗章及6種批次 | [金鑰](../data/full/keys.csv) · [單筆](../data/full/single.csv) · [各回合](../data/full/batch.csv) · [統計](../data/summary/batch_summary.csv) |
-| 第9頁表6與圖5 | 編碼後資料量及原論文估算 | [原始長度](../data/full/wire.csv) · [對照表](../data/summary/bytes.csv) |
-| 第10頁 | 個人貢獻、AI協助及文獻 | [貢獻與引用](CONTRIBUTIONS.md) |
+| 4–5，表1 | 1–2 | 研究問題與文獻對照，見[引用來源](CONTRIBUTIONS.md) |
+| 6–7，圖1、圖2 | 3–4 | [架構](images/architecture.png)、[驗章流程](images/verification.png)和[協定程式](../src/protocol.hpp) |
+| 8，表2 | 5 | [參數](../src/core.hpp)與[完整規模設定](../data/full/setup.csv) |
+| 9，表3、圖3 | 6 | [大整數核對](../data/test-full.log)、[公開樣本](../data/example/) |
+| 10，表4 | 7 | [25項功能測試](../tests/checks.hpp)及[實作範圍](IMPLEMENTATION.md) |
+| 11，表5、圖4 | 8 | [金鑰計時](../data/full/keys.csv)、[單筆計時](../data/full/single.csv)、[原測配對](../data/full/batch.csv) |
+| 12，表6 | 補測新增 | [六種批次](../L-CLAA-data/summary/by_count.csv)、[分組統計](../L-CLAA-data/summary/by_system.csv)、[順序比較](../L-CLAA-data/summary/order_pairs.csv)、[原測極端回合](../L-CLAA-data/summary/baseline_leave_one_out.csv) |
+| 13，表7、圖5 | 9，表6、圖5 | [原測封裝](../data/full/wire.csv)、[文獻估值](../data/summary/bytes.csv) |
+| 14，表8、表9 | 定稿新增 | [欄位差額](../L-CLAA-data/baseline.py)、[封裝格式統計](../L-CLAA-data/summary/by_format.csv)及[單矩陣樣本](../L-CLAA-data/data/example/batch-x.bin) |
+| 15–16 | 10 | 研究結論、[個人貢獻、AI協助與文獻](CONTRIBUTIONS.md) |
+| 17，表A1 | 定稿新增 | [原測配對](../data/full/batch.csv)中`count=100`的30列，依`rep`排列 |
 
 統計表另保留[各項運算](../data/summary/operations.csv)與[取樣次數分布](../data/summary/attempts.csv)。樣本標準差使用N−1作分母，P95取升冪排序後第⌈0.95N⌉筆。加速倍率為逐筆平均時間除以聚合平均總時間，降幅為1減去上述倍率的倒數。所有回合均納入計算。

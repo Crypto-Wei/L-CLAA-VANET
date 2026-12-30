@@ -11,6 +11,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import zipfile
 
 sys.dont_write_bytecode = True
 from summarize import summarize
@@ -18,6 +19,8 @@ from summarize import summarize
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 SUMMARIES = ("operations.csv", "batch_summary.csv", "attempts.csv", "bytes.csv")
+SUPPLEMENT = ROOT / "L-CLAA-data"
+PACKAGE = ROOT / "docs" / "L-CLAA-data.zip"
 
 
 def require(ok, message):
@@ -46,7 +49,36 @@ def integrity():
                  "tools/verify_results.py", "tests/verify_public.py", "data/full/setup.csv",
                  "data/test-full.log", "data/test-small.log"):
         require((ROOT / name) in paths, "Missing manifest entry: " + name)
+    for path in (PACKAGE, SUPPLEMENT / "recheck.py", SUPPLEMENT / "SHA256SUMS",
+                 ROOT / "docs/archive/Report_v1.0.0.pdf"):
+        require(path in paths, f"Missing manifest entry: {path.relative_to(ROOT)}")
     print(f"[PASS] {len(paths)} listed files match SHA256SUMS", flush=True)
+    return paths
+
+
+def supplemental_results(paths):
+    """Compare both ways of obtaining the data, then run the original standalone checks."""
+    expected = {p.relative_to(ROOT).as_posix() for p in paths if SUPPLEMENT in p.parents}
+    with zipfile.ZipFile(PACKAGE) as z:
+        names = z.namelist()
+        require(len(names) == len(expected) == 93 and set(names) == expected,
+                "The ZIP and L-CLAA-data file lists differ")
+        shared = 0
+        for name in names:
+            path = ROOT / name
+            content = path.read_bytes()
+            require(z.read(name) == content, "ZIP content mismatch: " + name)
+            rel = path.relative_to(SUPPLEMENT)
+            base = ROOT / rel
+            # The two manifests describe different packages.
+            if base in paths and rel.as_posix() != "SHA256SUMS":
+                require(base.read_bytes() == content, "Baseline copy differs: " + str(rel))
+                shared += 1
+        require(shared == 25, "Baseline source or data missing")
+    print(f"[PASS] ZIP matches all {len(names)} files; {shared} baseline files identical.",
+          flush=True)
+    subprocess.run([sys.executable, "-B", "-X", "utf8", "recheck.py"],
+                   cwd=SUPPLEMENT, check=True)
 
 
 def check_summary(expected_path, actual_path):
@@ -99,9 +131,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checksums", action="store_true",
                         help="also check SHA256SUMS against the original delivery")
+    parser.add_argument("--all", action="store_true",
+                        help="check the manifest, baseline, data ZIP and supplementary results")
     options = parser.parse_args()
-    if options.checksums:
-        integrity()
+    if options.checksums or options.all:
+        paths = integrity()
     subprocess.run([sys.executable, "-B", str(ROOT / "tests/verify_public.py")],
                    cwd=ROOT, check=True)
     logs()
@@ -123,13 +157,17 @@ def main():
           f"{float(row['total_mean']):.3f} ms | {float(row['reduction_pct']):.2f}% less time")
     print(f"100 messages | {int(wire['single_frames']):,} B -> "
           f"{int(wire['bundle']):,} B | {float(wire['saved_pct']):.2f}% fewer bytes")
-    print("[PASS] Report data verified. No new benchmark was run.")
+    if options.all:
+        supplemental_results(paths)
+        print("[PASS] Baseline and supplementary results verified. No new benchmark was run.")
+    else:
+        print("[PASS] Report data verified. No new benchmark was run.")
 
 
 if __name__ == "__main__":
     try:
         main()
     except (ValueError, OSError, KeyError, TypeError, StopIteration, csv.Error,
-            subprocess.CalledProcessError) as error:
+            subprocess.CalledProcessError, zipfile.BadZipFile) as error:
         sys.exit(f"[FAIL] {error or 'missing record'}")
 

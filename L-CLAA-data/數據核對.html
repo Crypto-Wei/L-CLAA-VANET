@@ -1,0 +1,360 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L-CLAA｜補測數據核對</title>
+<style>
+:root{--blue:#15314d;--green:#006861;--line:#cad8dd}
+*{box-sizing:border-box}html{scroll-padding-top:5rem}body{margin:0 auto;padding:0 4vw 4em;background:#f6f8fa;color:#172f42;font:18px/1.6 "Times New Roman","DFKai-SB","BiauKai","Kaiti TC",serif;max-width:1110px}
+header{padding:2.2em 0 .65em}header small{font-weight:bold;letter-spacing:.08em;color:var(--green)}
+h1,h2,h3{margin:.3em 0;line-height:1.3;color:var(--blue)}h1{font-size:2.25em}h2{font-size:1.55em}h3{font-size:1.09em}
+a{color:#075c80;text-underline-offset:3px}p{margin:.65em 0}
+nav{position:sticky;z-index:2;top:0;background:var(--blue);display:flex;overflow-x:auto;padding:.25em .35em}
+nav a{white-space:nowrap;color:white;padding:.42em .86em;text-decoration:none}
+nav a:hover,nav a:focus{background:#17635f;text-decoration:underline}
+section{margin-top:1.5em;background:white;border:1px solid var(--line);padding:1.36em 1.5em;border-top:4px solid var(--green)}
+.scroll{overflow-x:auto;margin:.6em 0}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:.36em .56em;text-align:right;white-space:nowrap;border-bottom:1px solid #d9e2e5}
+th{background:#ecf1f5;color:var(--blue)}tr th:first-child,tr td:first-child{text-align:left}
+tbody tr:hover{background:#f5f8f9}.fine{font-size:.93em;color:#425e6e}
+details{border-top:1px solid var(--line);margin-top:.8em}summary{cursor:pointer;font-weight:bold;padding:.64em 0;color:var(--green)}
+details[open] summary{background:#f0f8f7;padding-left:.55em}
+strong{color:var(--green)}.formula{color:var(--blue);border-left:3px solid var(--green);padding:.44em 1em;background:#f0f7f6}
+@media(max-width:600px){body{font-size:16px}h1{font-size:1.74em}section{padding:1em}nav a{padding:.4em .68em}}
+@media print{nav{display:none}body{background:white;font-size:11pt;padding:0}section{break-inside:avoid;border:none}details{break-inside:avoid}.scroll{overflow:visible}}
+</style></head><body><header><small>L-CLAA &nbsp; / &nbsp; 2026.12.29</small><h1>驗章與封裝數據核對</h1>
+<p>先選批次大小，再展開系統1、2或3查看各序號的12次計時結果。這份離線頁面由資料包內的CSV產生，不會連網或儲存閱讀紀錄。</p></header>
+<nav aria-label='頁內導覽'><a href="#wire">封裝</a><a href="#sensitive">60筆原測</a><a href="#n100">100筆</a><a href="#n80">80筆</a><a href="#n60">60筆</a><a href="#n40">40筆</a><a href="#n20">20筆</a><a href="#n1">1筆</a></nav><main>
+<section id="wire"><h2>100筆合成一包，少傳一個矩陣能省多少？</h2>
+<p>兩種格式都用32位元儲存一個矩陣元素。XU傳送兩個矩陣，X只傳一個，接收端依假名與X重建U。</p>
+<div class="scroll"><table><thead><tr><th scope="col">格式</th><th scope="col">次數</th><th scope="col">位元組</th><th scope="col">編碼（毫秒）</th><th scope="col">解碼（毫秒）</th><th scope="col">解碼後驗章（毫秒）</th></tr></thead><tbody>
+<tr><td>XU</td><td>60</td><td>210,138,412</td><td>5.190</td><td>374.206</td><td>36.766</td></tr>
+<tr><td>X</td><td>60</td><td>105,280,812</td><td>2.685</td><td>365.943</td><td>36.465</td></tr>
+</tbody></table></div>
+<p class="formula">100 × 512 × 512 × 4 = 104,857,600位元組。以XU的聚合長度為分母，改傳X少了<strong>49.90%</strong>。</p>
+<details><summary>核算表8和表9中的公鑰差額</summary>
+<div class="scroll"><table><thead><tr><th scope="col">項目</th><th scope="col">文獻估值</th><th scope="col">實測X</th><th scope="col">實測XU</th></tr></thead><tbody>
+<tr><td>公鑰矩陣</td><td>81,920,000</td><td>104,857,600</td><td>209,715,200</td></tr>
+<tr><td>其餘欄位</td><td>242,400</td><td>423,212</td><td>423,212</td></tr>
+<tr><td>總長度</td><td>82,162,400</td><td>105,280,812</td><td>210,138,412</td></tr>
+</tbody></table></div>
+<p>公鑰差額為209,715,200減81,920,000，合計127,795,200位元組。用這個差額除以總長度差額127,976,012，公鑰占比為99.86%。</p></details>
+<p class="fine">以上採算術平均。兩種格式各量測60次，時間不併入下方的主實驗。<a href="summary/wire_set.csv">各序號的封裝紀錄</a></p></section>
+<section id="sensitive"><h2>原測的60筆結果受哪個回合影響？</h2>
+<p>第10回合的時間差最大。下表用相同公式計算兩次，正式統計保留全部30回合。</p>
+<div class="scroll"><table><thead><tr><th scope="col">計算範圍</th><th scope="col">回合</th><th scope="col">平均省時（毫秒）</th><th scope="col">中位數（毫秒）</th><th scope="col">降幅</th><th scope="col">較快次數</th></tr></thead><tbody>
+<tr><td>全部回合</td><td>30</td><td>80.399</td><td>74.873</td><td>76.09%</td><td>30/30</td></tr>
+<tr><td>暫略第10回合</td><td>29</td><td>76.944</td><td>74.312</td><td>75.27%</td><td>29/29</td></tr>
+</tbody></table></div>
+<p class="fine"><a href="data/full/batch.csv">原測180次配對</a> · <a href="summary/baseline_leave_one_out.csv">每次略去一個回合的重算結果</a></p></section>
+<section id="n100"><h2>補測每批100筆</h2>
+<p>30個序號組中，30組的聚合平均耗時較短。各組降幅從<strong>73.28%</strong>到<strong>83.76%</strong>，負值表示聚合較慢。</p>
+<div class="scroll"><table><thead><tr><th scope="col">範圍</th><th scope="col">次數</th><th scope="col">逐筆</th><th scope="col">聚合</th><th scope="col">平均省時</th><th scope="col">降幅</th><th scope="col">聚合較快</th></tr></thead><tbody>
+<tr><td>系統1</td><td>120</td><td>149.991</td><td>38.430</td><td>111.562</td><td>74.38%</td><td>120/120</td></tr>
+<tr><td>系統2</td><td>120</td><td>291.297</td><td>60.492</td><td>230.805</td><td>79.23%</td><td>120/120</td></tr>
+<tr><td>系統3</td><td>120</td><td>150.510</td><td>38.279</td><td>112.231</td><td>74.57%</td><td>120/120</td></tr>
+<tr><td>合計</td><td>360</td><td>197.266</td><td>45.733</td><td>151.533</td><td>76.82%</td><td>360/360</td></tr>
+</tbody></table></div>
+<p class="fine">表中時間均以毫秒計。降幅為兩欄平均時間之差除以逐筆平均時間，各列使用未捨入數值計算。</p>
+<details><summary>系統1的10個序號組</summary>
+<div class="scroll"><table><thead><tr><th scope="col">序號</th><th scope="col">次數</th><th scope="col">逐筆</th><th scope="col">聚合</th><th scope="col">平均省時</th><th scope="col">降幅</th><th scope="col">聚合較快</th></tr></thead><tbody>
+<tr><td>1</td><td>12</td><td>150.350</td><td>37.984</td><td>112.366</td><td>74.74%</td><td>12/12</td></tr>
+<tr><td>2</td><td>12</td><td>151.440</td><td>38.659</td><td>112.781</td><td>74.47%</td><td>12/12</td></tr>
+<tr><td>3</td><td>12</td><td>149.522</td><td>38.044</td><td>111.478</td><td>74.56%</td><td>12/12</td></tr>
+<tr><td>4</td><td>12</td><td>148.730</td><td>37.671</td><td>111.059</td><td>74.67%</td><td>12/12</td></tr>
+<tr><td>5</td><td>12</td><td>149.274</td><td>38.287</td><td>110.987</td><td>74.35%</td><td>12/12</td></tr>
+<tr><td>6</td><td>12</td><td>151.140</td><td>38.064</td><td>113.077</td><td>74.82%</td><td>12/12</td></tr>
+<tr><td>7</td><td>12</td><td>147.708</td><td>37.941</td><td>109.767</td><td>74.31%</td><td>12/12</td></tr>
+<tr><td>8</td><td>12</td><td>148.941</td><td>38.397</td><td>110.544</td><td>74.22%</td><td>12/12</td></tr>
+<tr><td>9</td><td>12</td><td>151.077</td><td>38.701</td><td>112.376</td><td>74.38%</td><td>12/12</td></tr>
+<tr><td>10</td><td>12</td><td>151.731</td><td>40.550</td><td>111.181</td><td>73.28%</td><td>12/12</td></tr>
+</tbody></table></div>
+<p class="fine">每個序號組量測12次。六個位置各量測兩次，兩次的路徑先後互換。<a href="experiment/runs/primary/group-1/pairs.csv">系統1原始紀錄</a></p></details>
+<details><summary>系統2的10個序號組</summary>
+<div class="scroll"><table><thead><tr><th scope="col">序號</th><th scope="col">次數</th><th scope="col">逐筆</th><th scope="col">聚合</th><th scope="col">平均省時</th><th scope="col">降幅</th><th scope="col">聚合較快</th></tr></thead><tbody>
+<tr><td>1</td><td>12</td><td>273.706</td><td>68.024</td><td>205.683</td><td>75.15%</td><td>12/12</td></tr>
+<tr><td>2</td><td>12</td><td>296.572</td><td>56.547</td><td>240.025</td><td>80.93%</td><td>12/12</td></tr>
+<tr><td>3</td><td>12</td><td>330.188</td><td>53.621</td><td>276.568</td><td>83.76%</td><td>12/12</td></tr>
+<tr><td>4</td><td>12</td><td>273.085</td><td>55.562</td><td>217.523</td><td>79.65%</td><td>12/12</td></tr>
+<tr><td>5</td><td>12</td><td>294.815</td><td>76.009</td><td>218.806</td><td>74.22%</td><td>12/12</td></tr>
+<tr><td>6</td><td>12</td><td>312.721</td><td>60.957</td><td>251.764</td><td>80.51%</td><td>12/12</td></tr>
+<tr><td>7</td><td>12</td><td>260.844</td><td>53.947</td><td>206.896</td><td>79.32%</td><td>12/12</td></tr>
+<tr><td>8</td><td>12</td><td>276.519</td><td>58.815</td><td>217.704</td><td>78.73%</td><td>12/12</td></tr>
+<tr><td>9</td><td>12</td><td>283.087</td><td>53.912</td><td>229.175</td><td>80.96%</td><td>12/12</td></tr>
+<tr><td>10</td><td>12</td><td>311.435</td><td>67.524</td><td>243.911</td><td>78.32%</td><td>12/12</td></tr>
+</tbody></table></div>
+<p class="fine">每個序號組量測12次。六個位置各量測兩次，兩次的路徑先後互換。<a href="experiment/runs/primary/group-2/pairs.csv">系統2原始紀錄</a></p></details>
+<details><summary>系統3的10個序號組</summary>
+<div class="scroll"><table><thead><tr><th scope="col">序號</th><th scope="col">次數</th><th scope="col">逐筆</th><th scope="col">聚合</th><th scope="col">平均省時</th><th scope="col">降幅</th><th scope="col">聚合較快</th></tr></thead><tbody>
+<tr><td>1</td><td>12</td><td>148.306</td><td>37.980</td><td>110.326</td><td>74.39%</td><td>12/12</td></tr>
+<tr><td>2</td><td>12</td><td>153.112</td><td>38.101</td><td>115.010</td><td>75.12%</td><td>12/12</td></tr>
+<tr><td>3</td><td>12</td><td>151.595</td><td>38.642</td><td>112.953</td><td>74.51%</td><td>12/12</td></tr>
+<tr><td>4</td><td>12</td><td>154.804</td><td>38.826</td><td>115.978</td><td>74.92%</td><td>12/12</td></tr>
+<tr><td>5</td><td>12</td><td>157.134</td><td>38.106</td><td>119.028</td><td>75.75%</td><td>12/12</td></tr>
+<tr><td>6</td><td>12</td><td>147.204</td><td>37.844</td><td>109.360</td><td>74.29%</td><td>12/12</td></tr>
+<tr><td>7</td><td>12</td><td>147.371</td><td>37.818</td><td>109.553</td><td>74.34%</td><td>12/12</td></tr>
+<tr><td>8</td><td>12</td><td>147.482</td><td>37.953</td><td>109.530</td><td>74.27%</td><td>12/12</td></tr>
+<tr><td>9</td><td>12</td><td>147.785</td><td>39.033</td><td>108.752</td><td>73.59%</td><td>12/12</td></tr>
+<tr><td>10</td><td>12</td><td>150.310</td><td>38.485</td><td>111.825</td><td>74.40%</td><td>12/12</td></tr>
+</tbody></table></div>
+<p class="fine">每個序號組量測12次。六個位置各量測兩次，兩次的路徑先後互換。<a href="experiment/runs/primary/group-3/pairs.csv">系統3原始紀錄</a></p></details>
+</section>
+<section id="n80"><h2>補測每批80筆</h2>
+<p>30個序號組中，30組的聚合平均耗時較短。各組降幅從<strong>64.18%</strong>到<strong>82.01%</strong>，負值表示聚合較慢。</p>
+<div class="scroll"><table><thead><tr><th scope="col">範圍</th><th scope="col">次數</th><th scope="col">逐筆</th><th scope="col">聚合</th><th scope="col">平均省時</th><th scope="col">降幅</th><th scope="col">聚合較快</th></tr></thead><tbody>
+<tr><td>系統1</td><td>120</td><td>119.151</td><td>30.859</td><td>88.292</td><td>74.10%</td><td>120/120</td></tr>
+<tr><td>系統2</td><td>120</td><td>235.602</td><td>49.865</td><td>185.737</td><td>78.84%</td><td>120/120</td></tr>
+<tr><td>系統3</td><td>120</td><td>121.943</td><td>30.784</td><td>91.158</td><td>74.76%</td><td>120/120</td></tr>
+<tr><td>合計</td><td>360</td><td>158.899</td><td>37.169</td><td>121.729</td><td>76.61%</td><td>360/360</td></tr>
+</tbody></table></div>
+<p class="fine">表中時間均以毫秒計。降幅為兩欄平均時間之差除以逐筆平均時間，各列使用未捨入數值計算。</p>
+<details><summary>系統1的10個序號組</summary>
+<div class="scroll"><table><thead><tr><th scope="col">序號</th><th scope="col">次數</th><th scope="col">逐筆</th><th scope="col">聚合</th><th scope="col">平均省時</th><th scope="col">降幅</th><th scope="col">聚合較快</th></tr></thead><tbody>
+<tr><td>1</td><td>12</td><td>118.358</td><td>30.661</td><td>87.696</td><td>74.09%</td><td>12/12</td></tr>
+<tr><td>2</td><td>12</td><td>119.174</td><td>30.490</td><td>88.685</td><td>74.42%</td><td>12/12</td></tr>
+<tr><td>3</td><td>12</td><td>119.886</td><td>30.379</td><td>89.507</td><td>74.66%</td><td>12/12</td></tr>
+<tr><td>4</td><td>12</td><td>118.039</td><td>30.811</td><td>87.228</td><td>73.90%</td><td>12/12</td></tr>
+<tr><td>5</td><td>12</td><td>117.787</td><td>30.362</td><td>87.425</td><td>74.22%</td><td>12/12</td></tr>
+<tr><td>6</td><td>12</td><td>120.032</td><td>30.636</td><td>89.396</td><td>74.48%</td><td>12/12</td></tr>
+<tr><td>7</td><td>12</td><td>117.405</td><td>30.435</td><td>86.970</td><td>74.08%</td><td>12/12</td></tr>
+<tr><td>8</td><td>12</td><td>120.557</td><td>33.878</td><td>86.678</td><td>71.90%</td><td>12/12</td></tr>
+<tr><td>9</td><td>12</td><td>119.194</td><td>30.440</td><td>88.754</td><td>74.46%</td><td>12/12</td></tr>
+<tr><td>10</td><td>12</td><td>121.081</td><td>30.496</td><td>90.585</td><td>74.81%</td><td>12/12</td></tr>
+</tbody></table></div>
+<p class="fine">每個序號組量測12次。六個位置各量測兩次，兩次的路徑先後互換。<a href="experiment/runs/primary/group-1/pairs.csv">系統1原始紀錄</a></p></details>
+<details><summary>系統2的10個序號組</summary>
+<div class="scroll"><table><thead><tr><th scope="col">序號</th><th scope="col">次數</th><th scope="col">逐筆</th><th scope="col">聚合</th><th scope="col">平均省時</th><th scope="col">降幅</th><th scope="col">聚合較快</th></tr></thead><tbody>
+<tr><td>1</td><td>12</td><td>239.124</td><td>50.271</td><td>188.853</td><td>78.98%</td><td>12/12</td></tr>
+<tr><td>2</td><td>12</td><td>229.244</td><td>44.255</td><td>184.989</td><td>80.70%</td><td>12/12</td></tr>
+<tr><td>3</td><td>12</td><td>262.141</td><td>93.908</td><td>168.233</td><td>64.18%</td><td>12/12</td></tr>
+<tr><td>4</td><td>12</td><td>219.816</td><td>42.613</td><td>177.203</td><td>80.61%</td><td>12/12</td></tr>
+<tr><td>5</td><td>12</td><td>234.734</td><td>43.170</td><td>191.564</td><td>81.61%</td><td>12/12</td></tr>
+<tr><td>6</td><td>12</td><td>238.414</td><td>44.334</td><td>194.079</td><td>81.40%</td><td>12/12</td></tr>
+<tr><td>7</td><td>12</td><td>213.559</td><td>39.015</td><td>174.544</td><td>81.73%</td><td>12/12</td></tr>
+<tr><td>8</td><td>12</td><td>210.370</td><td>42.955</td><td>167.414</td><td>79.58%</td><td>12/12</td></tr>
+<tr><td>9</td><td>12</td><td>241.874</td><td>43.519</td><td>198.354</td><td>82.01%</td><td>12/12</td></tr>
+<tr><td>10</td><td>12</td><td>266.745</td><td>54.608</td><td>212.137</td><td>79.53%</td><td>12/12</td></tr>
+</tbody></table></div>
+<p class="fine">每個序號組量測12次。六個位置各量測兩次，兩次的路徑先後互換。<a href="experiment/runs/primary/group-2/pairs.csv">系統2原始紀錄</a></p></details>
+<details><summary>系統3的10個序號組</summary>
+<div class="scroll"><table><thead><tr><th scope="col">序號</th><th scope="col">次數</th><th scope="col">逐筆</th><th scope="col">聚合</th><th scope="col">平均省時</th><th scope="col">降幅</th><th scope="col">聚合較快</th></tr></thead><tbody>
+<tr><td>1</td><td>12</td><td>119.896</td><td>31.074</td><td>88.822</td><td>74.08%</td><td>12/12</td></tr>
+<tr><td>2</td><td>12</td><td>123.293</td><td>30.640</td><td>92.653</td><td>75.15%</td><td>12/12</td></tr>
+<tr><td>3</td><td>12</td><td>123.366</td><td>30.777</td><td>92.588</td><td>75.05%</td><td>12/12</td></tr>
+<tr><td>4</td><td>12</td><td>127.770</td><td>30.912</td><td>96.858</td><td>75.81%</td><td>12/12</td></tr>
+<tr><td>5</td><td>12</td><td>120.135</td><td>30.683</td><td>89.452</td><td>74.46%</td><td>12/12</td></tr>
+<tr><td>6</td><td>12</td><td>117.948</td><td>30.376</td><td>87.572</td><td>74.25%</td><td>12/12</td></tr>
+<tr><td>7</td><td>12</td><td>117.767</td><td>30.550</td><td>87.217</td><td>74.06%</td><td>12/12</td></tr>
+<tr><td>8</td><td>12</td><td>121.872</td><td>31.698</td><td>90.174</td><td>73.99%</td><td>12/12</td></tr>
+<tr><td>9</td><td>12</td><td>129.488</td><td>30.685</td><td>98.804</td><td>76.30%</td><td>12/12</td></tr>
+<tr><td>10</td><td>12</td><td>117.891</td><td>30.449</td><td>87.443</td><td>74.17%</td><td>12/12</td></tr>
+</tbody></table></div>
+<p class="fine">每個序號組量測12次。六個位置各量測兩次，兩次的路徑先後互換。<a href="experiment/runs/primary/group-3/pairs.csv">系統3原始紀錄</a></p></details>
+</section>
+<section id="n60"><h2>補測每批60筆</h2>
+<p>30個序號組中，30組的聚合平均耗時較短。各組降幅從<strong>72.62%</strong>到<strong>82.67%</strong>，負值表示聚合較慢。</p>
+<div class="scroll"><table><thead><tr><th scope="col">範圍</th><th scope="col">次數</th><th scope="col">逐筆</th><th scope="col">聚合</th><th scope="col">平均省時</th><th scope="col">降幅</th><th scope="col">聚合較快</th></tr></thead><tbody>
+<tr><td>系統1</td><td>120</td><td>90.541</td><td>23.269</td><td>67.272</td><td>74.30%</td><td>120/120</td></tr>
+<tr><td>系統2</td><td>120</td><td>168.322</td><td>34.526</td><td>133.796</td><td>79.49%</td><td>120/120</td></tr>
+<tr><td>系統3</td><td>120</td><td>89.941</td><td>23.537</td><td>66.404</td><td>73.83%</td><td>120/120</td></tr>
+<tr><td>合計</td><td>360</td><td>116.268</td><td>27.110</td><td>89.158</td><td>76.68%</td><td>360/360</td></tr>
+</tbody></table></div>
+<p class="fine">表中時間均以毫秒計。降幅為兩欄平均時間之差除以逐筆平均時間，各列使用未捨入數值計算。</p>
+<details><summary>系統1的10個序號組</summary>
+<div class="scroll"><table><thead><tr><th scope="col">序號</th><th scope="col">次數</th><th scope="col">逐筆</th><th scope="col">聚合</th><th scope="col">平均省時</th><th scope="col">降幅</th><th scope="col">聚合較快</th></tr></thead><tbody>
+<tr><td>1</td><td>12</td><td>90.201</td><td>23.365</td><td>66.836</td><td>74.10%</td><td>12/12</td></tr>
+<tr><td>2</td><td>12</td><td>89.459</td><td>23.405</td><td>66.054</td><td>73.84%</td><td>12/12</td></tr>
+<tr><td>3</td><td>12</td><td>88.716</td><td>23.170</td><td>65.546</td><td>73.88%</td><td>12/12</td></tr>
+<tr><td>4</td><td>12</td><td>88.139</td><td>23.171</td><td>64.967</td><td>73.71%</td><td>12/12</td></tr>
+<tr><td>5</td><td>12</td><td>93.066</td><td>23.281</td><td>69.785</td><td>74.98%</td><td>12/12</td></tr>
+<tr><td>6</td><td>12</td><td>90.487</td><td>23.034</td><td>67.453</td><td>74.54%</td><td>12/12</td></tr>
+<tr><td>7</td><td>12</td><td>90.319</td><td>23.079</td><td>67.240</td><td>74.45%</td><td>12/12</td></tr>
+<tr><td>8</td><td>12</td><td>92.180</td><td>23.313</td><td>68.867</td><td>74.71%</td><td>12/12</td></tr>
+<tr><td>9</td><td>12</td><td>90.527</td><td>23.498</td><td>67.028</td><td>74.04%</td><td>12/12</td></tr>
+<tr><td>10</td><td>12</td><td>92.315</td><td>23.370</td><td>68.946</td><td>74.68%</td><td>12/12</td></tr>
+</tbody></table></div>
+<p class="fine">每個序號組量測12次。六個位置各量測兩次，兩次的路徑先後互換。<a href="experiment/runs/primary/group-1/pairs.csv">系統1原始紀錄</a></p></details>
+<details><summary>系統2的10個序號組</summary>
+<div class="scroll"><table><thead><tr><th scope="col">序號</th><th scope="col">次數</th><th scope="col">逐筆</th><th scope="col">聚合</th><th scope="col">平均省時</th><th scope="col">降幅</th><th scope="col">聚合較快</th></tr></thead><tbody>
+<tr><td>1</td><td>12</td><td>182.066</td><td>48.630</td><td>133.436</td><td>73.29%</td><td>12/12</td></tr>
+<tr><td>2</td><td>12</td><td>172.995</td><td>33.325</td><td>139.670</td><td>80.74%</td><td>12/12</td></tr>
+<tr><td>3</td><td>12</td><td>160.628</td><td>38.855</td><td>121.773</td><td>75.81%</td><td>12/12</td></tr>
+<tr><td>4</td><td>12</td><td>163.554</td><td>30.721</td><td>132.834</td><td>81.22%</td><td>12/12</td></tr>
+<tr><td>5</td><td>12</td><td>163.283</td><td>32.639</td><td>130.644</td><td>80.01%</td><td>12/12</td></tr>
+<tr><td>6</td><td>12</td><td>160.490</td><td>29.734</td><td>130.756</td><td>81.47%</td><td>12/12</td></tr>
+<tr><td>7</td><td>12</td><td>156.816</td><td>29.593</td><td>127.223</td><td>81.13%</td><td>12/12</td></tr>
+<tr><td>8</td><td>12</td><td>157.495</td><td>31.882</td><td>125.613</td><td>79.76%</td><td>12/12</td></tr>
+<tr><td>9</td><td>12</td><td>161.288</td><td>34.420</td><td>126.868</td><td>78.66%</td><td>12/12</td></tr>
+<tr><td>10</td><td>12</td><td>204.603</td><td>35.458</td><td>169.145</td><td>82.67%</td><td>12/12</td></tr>
+</tbody></table></div>
+<p class="fine">每個序號組量測12次。六個位置各量測兩次，兩次的路徑先後互換。<a href="experiment/runs/primary/group-2/pairs.csv">系統2原始紀錄</a></p></details>
+<details><summary>系統3的10個序號組</summary>
+<div class="scroll"><table><thead><tr><th scope="col">序號</th><th scope="col">次數</th><th scope="col">逐筆</th><th scope="col">聚合</th><th scope="col">平均省時</th><th scope="col">降幅</th><th scope="col">聚合較快</th></tr></thead><tbody>
+<tr><td>1</td><td>12</td><td>92.048</td><td>23.345</td><td>68.703</td><td>74.64%</td><td>12/12</td></tr>
+<tr><td>2</td><td>12</td><td>91.391</td><td>23.562</td><td>67.829</td><td>74.22%</td><td>12/12</td></tr>
+<tr><td>3</td><td>12</td><td>90.962</td><td>23.585</td><td>67.378</td><td>74.07%</td><td>12/12</td></tr>
+<tr><td>4</td><td>12</td><td>90.823</td><td>23.895</td><td>66.928</td><td>73.69%</td><td>12/12</td></tr>
+<tr><td>5</td><td>12</td><td>89.765</td><td>23.746</td><td>66.019</td><td>73.55%</td><td>12/12</td></tr>
+<tr><td>6</td><td>12</td><td>88.319</td><td>23.139</td><td>65.180</td><td>73.80%</td><td>12/12</td></tr>
+<tr><td>7</td><td>12</td><td>89.333</td><td>24.460</td><td>64.873</td><td>72.62%</td><td>12/12</td></tr>
+<tr><td>8</td><td>12</td><td>88.982</td><td>23.198</td><td>65.784</td><td>73.93%</td><td>12/12</td></tr>
+<tr><td>9</td><td>12</td><td>89.066</td><td>23.273</td><td>65.794</td><td>73.87%</td><td>12/12</td></tr>
+<tr><td>10</td><td>12</td><td>88.718</td><td>23.164</td><td>65.554</td><td>73.89%</td><td>12/12</td></tr>
+</tbody></table></div>
+<p class="fine">每個序號組量測12次。六個位置各量測兩次，兩次的路徑先後互換。<a href="experiment/runs/primary/group-3/pairs.csv">系統3原始紀錄</a></p></details>
+</section>
+<section id="n40"><h2>補測每批40筆</h2>
+<p>30個序號組中，30組的聚合平均耗時較短。各組降幅從<strong>72.50%</strong>到<strong>82.04%</strong>，負值表示聚合較慢。</p>
+<div class="scroll"><table><thead><tr><th scope="col">範圍</th><th scope="col">次數</th><th scope="col">逐筆</th><th scope="col">聚合</th><th scope="col">平均省時</th><th scope="col">降幅</th><th scope="col">聚合較快</th></tr></thead><tbody>
+<tr><td>系統1</td><td>120</td><td>59.691</td><td>15.880</td><td>43.810</td><td>73.40%</td><td>120/120</td></tr>
+<tr><td>系統2</td><td>120</td><td>113.596</td><td>22.817</td><td>90.779</td><td>79.91%</td><td>120/120</td></tr>
+<tr><td>系統3</td><td>120</td><td>59.954</td><td>16.043</td><td>43.911</td><td>73.24%</td><td>120/120</td></tr>
+<tr><td>合計</td><td>360</td><td>77.747</td><td>18.247</td><td>59.500</td><td>76.53%</td><td>360/360</td></tr>
+</tbody></table></div>
+<p class="fine">表中時間均以毫秒計。降幅為兩欄平均時間之差除以逐筆平均時間，各列使用未捨入數值計算。</p>
+<details><summary>系統1的10個序號組</summary>
+<div class="scroll"><table><thead><tr><th scope="col">序號</th><th scope="col">次數</th><th scope="col">逐筆</th><th scope="col">聚合</th><th scope="col">平均省時</th><th scope="col">降幅</th><th scope="col">聚合較快</th></tr></thead><tbody>
+<tr><td>1</td><td>12</td><td>59.042</td><td>15.758</td><td>43.283</td><td>73.31%</td><td>12/12</td></tr>
+<tr><td>2</td><td>12</td><td>60.756</td><td>16.044</td><td>44.712</td><td>73.59%</td><td>12/12</td></tr>
+<tr><td>3</td><td>12</td><td>58.953</td><td>15.836</td><td>43.117</td><td>73.14%</td><td>12/12</td></tr>
+<tr><td>4</td><td>12</td><td>59.851</td><td>16.459</td><td>43.392</td><td>72.50%</td><td>12/12</td></tr>
+<tr><td>5</td><td>12</td><td>60.194</td><td>15.834</td><td>44.360</td><td>73.70%</td><td>12/12</td></tr>
+<tr><td>6</td><td>12</td><td>60.996</td><td>15.723</td><td>45.274</td><td>74.22%</td><td>12/12</td></tr>
+<tr><td>7</td><td>12</td><td>59.776</td><td>15.755</td><td>44.022</td><td>73.64%</td><td>12/12</td></tr>
+<tr><td>8</td><td>12</td><td>59.138</td><td>15.842</td><td>43.296</td><td>73.21%</td><td>12/12</td></tr>
+<tr><td>9</td><td>12</td><td>59.074</td><td>15.746</td><td>43.329</td><td>73.35%</td><td>12/12</td></tr>
+<tr><td>10</td><td>12</td><td>59.128</td><td>15.809</td><td>43.319</td><td>73.26%</td><td>12/12</td></tr>
+</tbody></table></div>
+<p class="fine">每個序號組量測12次。六個位置各量測兩次，兩次的路徑先後互換。<a href="experiment/runs/primary/group-1/pairs.csv">系統1原始紀錄</a></p></details>
+<details><summary>系統2的10個序號組</summary>
+<div class="scroll"><table><thead><tr><th scope="col">序號</th><th scope="col">次數</th><th scope="col">逐筆</th><th scope="col">聚合</th><th scope="col">平均省時</th><th scope="col">降幅</th><th scope="col">聚合較快</th></tr></thead><tbody>
+<tr><td>1</td><td>12</td><td>120.557</td><td>25.316</td><td>95.241</td><td>79.00%</td><td>12/12</td></tr>
+<tr><td>2</td><td>12</td><td>112.942</td><td>23.623</td><td>89.319</td><td>79.08%</td><td>12/12</td></tr>
+<tr><td>3</td><td>12</td><td>114.729</td><td>25.762</td><td>88.967</td><td>77.55%</td><td>12/12</td></tr>
+<tr><td>4</td><td>12</td><td>125.653</td><td>23.284</td><td>102.369</td><td>81.47%</td><td>12/12</td></tr>
+<tr><td>5</td><td>12</td><td>108.281</td><td>20.732</td><td>87.549</td><td>80.85%</td><td>12/12</td></tr>
+<tr><td>6</td><td>12</td><td>102.933</td><td>19.673</td><td>83.261</td><td>80.89%</td><td>12/12</td></tr>
+<tr><td>7</td><td>12</td><td>103.674</td><td>20.540</td><td>83.135</td><td>80.19%</td><td>12/12</td></tr>
+<tr><td>8</td><td>12</td><td>108.783</td><td>22.065</td><td>86.718</td><td>79.72%</td><td>12/12</td></tr>
+<tr><td>9</td><td>12</td><td>106.220</td><td>23.429</td><td>82.791</td><td>77.94%</td><td>12/12</td></tr>
+<tr><td>10</td><td>12</td><td>132.187</td><td>23.747</td><td>108.440</td><td>82.04%</td><td>12/12</td></tr>
+</tbody></table></div>
+<p class="fine">每個序號組量測12次。六個位置各量測兩次，兩次的路徑先後互換。<a href="experiment/runs/primary/group-2/pairs.csv">系統2原始紀錄</a></p></details>
+<details><summary>系統3的10個序號組</summary>
+<div class="scroll"><table><thead><tr><th scope="col">序號</th><th scope="col">次數</th><th scope="col">逐筆</th><th scope="col">聚合</th><th scope="col">平均省時</th><th scope="col">降幅</th><th scope="col">聚合較快</th></tr></thead><tbody>
+<tr><td>1</td><td>12</td><td>58.862</td><td>15.774</td><td>43.089</td><td>73.20%</td><td>12/12</td></tr>
+<tr><td>2</td><td>12</td><td>59.948</td><td>15.901</td><td>44.046</td><td>73.47%</td><td>12/12</td></tr>
+<tr><td>3</td><td>12</td><td>60.595</td><td>16.046</td><td>44.549</td><td>73.52%</td><td>12/12</td></tr>
+<tr><td>4</td><td>12</td><td>60.845</td><td>15.999</td><td>44.846</td><td>73.71%</td><td>12/12</td></tr>
+<tr><td>5</td><td>12</td><td>60.905</td><td>16.054</td><td>44.851</td><td>73.64%</td><td>12/12</td></tr>
+<tr><td>6</td><td>12</td><td>58.667</td><td>15.800</td><td>42.866</td><td>73.07%</td><td>12/12</td></tr>
+<tr><td>7</td><td>12</td><td>59.078</td><td>15.862</td><td>43.216</td><td>73.15%</td><td>12/12</td></tr>
+<tr><td>8</td><td>12</td><td>59.398</td><td>16.335</td><td>43.063</td><td>72.50%</td><td>12/12</td></tr>
+<tr><td>9</td><td>12</td><td>62.446</td><td>16.871</td><td>45.575</td><td>72.98%</td><td>12/12</td></tr>
+<tr><td>10</td><td>12</td><td>58.797</td><td>15.786</td><td>43.011</td><td>73.15%</td><td>12/12</td></tr>
+</tbody></table></div>
+<p class="fine">每個序號組量測12次。六個位置各量測兩次，兩次的路徑先後互換。<a href="experiment/runs/primary/group-3/pairs.csv">系統3原始紀錄</a></p></details>
+</section>
+<section id="n20"><h2>補測每批20筆</h2>
+<p>30個序號組中，30組的聚合平均耗時較短。各組降幅從<strong>70.24%</strong>到<strong>80.45%</strong>，負值表示聚合較慢。</p>
+<div class="scroll"><table><thead><tr><th scope="col">範圍</th><th scope="col">次數</th><th scope="col">逐筆</th><th scope="col">聚合</th><th scope="col">平均省時</th><th scope="col">降幅</th><th scope="col">聚合較快</th></tr></thead><tbody>
+<tr><td>系統1</td><td>120</td><td>29.989</td><td>8.536</td><td>21.453</td><td>71.54%</td><td>120/120</td></tr>
+<tr><td>系統2</td><td>120</td><td>56.018</td><td>12.188</td><td>43.830</td><td>78.24%</td><td>120/120</td></tr>
+<tr><td>系統3</td><td>120</td><td>29.696</td><td>8.516</td><td>21.181</td><td>71.32%</td><td>120/120</td></tr>
+<tr><td>合計</td><td>360</td><td>38.568</td><td>9.747</td><td>28.821</td><td>74.73%</td><td>360/360</td></tr>
+</tbody></table></div>
+<p class="fine">表中時間均以毫秒計。降幅為兩欄平均時間之差除以逐筆平均時間，各列使用未捨入數值計算。</p>
+<details><summary>系統1的10個序號組</summary>
+<div class="scroll"><table><thead><tr><th scope="col">序號</th><th scope="col">次數</th><th scope="col">逐筆</th><th scope="col">聚合</th><th scope="col">平均省時</th><th scope="col">降幅</th><th scope="col">聚合較快</th></tr></thead><tbody>
+<tr><td>1</td><td>12</td><td>29.734</td><td>8.442</td><td>21.292</td><td>71.61%</td><td>12/12</td></tr>
+<tr><td>2</td><td>12</td><td>30.898</td><td>8.513</td><td>22.385</td><td>72.45%</td><td>12/12</td></tr>
+<tr><td>3</td><td>12</td><td>29.492</td><td>8.498</td><td>20.994</td><td>71.19%</td><td>12/12</td></tr>
+<tr><td>4</td><td>12</td><td>29.764</td><td>8.438</td><td>21.326</td><td>71.65%</td><td>12/12</td></tr>
+<tr><td>5</td><td>12</td><td>30.003</td><td>8.405</td><td>21.598</td><td>71.99%</td><td>12/12</td></tr>
+<tr><td>6</td><td>12</td><td>29.555</td><td>8.357</td><td>21.198</td><td>71.72%</td><td>12/12</td></tr>
+<tr><td>7</td><td>12</td><td>29.588</td><td>8.534</td><td>21.054</td><td>71.16%</td><td>12/12</td></tr>
+<tr><td>8</td><td>12</td><td>31.145</td><td>9.269</td><td>21.877</td><td>70.24%</td><td>12/12</td></tr>
+<tr><td>9</td><td>12</td><td>29.525</td><td>8.448</td><td>21.077</td><td>71.39%</td><td>12/12</td></tr>
+<tr><td>10</td><td>12</td><td>30.183</td><td>8.455</td><td>21.727</td><td>71.99%</td><td>12/12</td></tr>
+</tbody></table></div>
+<p class="fine">每個序號組量測12次。六個位置各量測兩次，兩次的路徑先後互換。<a href="experiment/runs/primary/group-1/pairs.csv">系統1原始紀錄</a></p></details>
+<details><summary>系統2的10個序號組</summary>
+<div class="scroll"><table><thead><tr><th scope="col">序號</th><th scope="col">次數</th><th scope="col">逐筆</th><th scope="col">聚合</th><th scope="col">平均省時</th><th scope="col">降幅</th><th scope="col">聚合較快</th></tr></thead><tbody>
+<tr><td>1</td><td>12</td><td>57.483</td><td>12.777</td><td>44.705</td><td>77.77%</td><td>12/12</td></tr>
+<tr><td>2</td><td>12</td><td>59.358</td><td>11.893</td><td>47.465</td><td>79.96%</td><td>12/12</td></tr>
+<tr><td>3</td><td>12</td><td>53.116</td><td>12.082</td><td>41.034</td><td>77.25%</td><td>12/12</td></tr>
+<tr><td>4</td><td>12</td><td>54.327</td><td>12.131</td><td>42.196</td><td>77.67%</td><td>12/12</td></tr>
+<tr><td>5</td><td>12</td><td>55.958</td><td>11.556</td><td>44.401</td><td>79.35%</td><td>12/12</td></tr>
+<tr><td>6</td><td>12</td><td>51.424</td><td>12.534</td><td>38.890</td><td>75.63%</td><td>12/12</td></tr>
+<tr><td>7</td><td>12</td><td>56.355</td><td>14.814</td><td>41.541</td><td>73.71%</td><td>12/12</td></tr>
+<tr><td>8</td><td>12</td><td>56.443</td><td>11.095</td><td>45.349</td><td>80.34%</td><td>12/12</td></tr>
+<tr><td>9</td><td>12</td><td>55.572</td><td>11.241</td><td>44.331</td><td>79.77%</td><td>12/12</td></tr>
+<tr><td>10</td><td>12</td><td>60.147</td><td>11.760</td><td>48.386</td><td>80.45%</td><td>12/12</td></tr>
+</tbody></table></div>
+<p class="fine">每個序號組量測12次。六個位置各量測兩次，兩次的路徑先後互換。<a href="experiment/runs/primary/group-2/pairs.csv">系統2原始紀錄</a></p></details>
+<details><summary>系統3的10個序號組</summary>
+<div class="scroll"><table><thead><tr><th scope="col">序號</th><th scope="col">次數</th><th scope="col">逐筆</th><th scope="col">聚合</th><th scope="col">平均省時</th><th scope="col">降幅</th><th scope="col">聚合較快</th></tr></thead><tbody>
+<tr><td>1</td><td>12</td><td>29.873</td><td>8.573</td><td>21.300</td><td>71.30%</td><td>12/12</td></tr>
+<tr><td>2</td><td>12</td><td>29.895</td><td>8.546</td><td>21.349</td><td>71.41%</td><td>12/12</td></tr>
+<tr><td>3</td><td>12</td><td>29.961</td><td>8.661</td><td>21.301</td><td>71.09%</td><td>12/12</td></tr>
+<tr><td>4</td><td>12</td><td>30.251</td><td>8.527</td><td>21.724</td><td>71.81%</td><td>12/12</td></tr>
+<tr><td>5</td><td>12</td><td>29.729</td><td>8.500</td><td>21.229</td><td>71.41%</td><td>12/12</td></tr>
+<tr><td>6</td><td>12</td><td>29.299</td><td>8.468</td><td>20.831</td><td>71.10%</td><td>12/12</td></tr>
+<tr><td>7</td><td>12</td><td>29.461</td><td>8.463</td><td>20.998</td><td>71.27%</td><td>12/12</td></tr>
+<tr><td>8</td><td>12</td><td>29.584</td><td>8.446</td><td>21.138</td><td>71.45%</td><td>12/12</td></tr>
+<tr><td>9</td><td>12</td><td>29.577</td><td>8.464</td><td>21.113</td><td>71.38%</td><td>12/12</td></tr>
+<tr><td>10</td><td>12</td><td>29.335</td><td>8.508</td><td>20.826</td><td>71.00%</td><td>12/12</td></tr>
+</tbody></table></div>
+<p class="fine">每個序號組量測12次。六個位置各量測兩次，兩次的路徑先後互換。<a href="experiment/runs/primary/group-3/pairs.csv">系統3原始紀錄</a></p></details>
+</section>
+<section id="n1"><h2>補測每批1筆</h2>
+<p>30個序號組中，12組的聚合平均耗時較短。各組降幅從<strong>-14.26%</strong>到<strong>9.57%</strong>，負值表示聚合較慢。</p>
+<div class="scroll"><table><thead><tr><th scope="col">範圍</th><th scope="col">次數</th><th scope="col">逐筆</th><th scope="col">聚合</th><th scope="col">平均省時</th><th scope="col">降幅</th><th scope="col">聚合較快</th></tr></thead><tbody>
+<tr><td>系統1</td><td>120</td><td>1.484</td><td>1.521</td><td>-0.037</td><td>-2.49%</td><td>28/120</td></tr>
+<tr><td>系統2</td><td>120</td><td>2.755</td><td>2.764</td><td>-0.010</td><td>-0.35%</td><td>60/120</td></tr>
+<tr><td>系統3</td><td>120</td><td>1.494</td><td>1.515</td><td>-0.020</td><td>-1.36%</td><td>39/120</td></tr>
+<tr><td>合計</td><td>360</td><td>1.911</td><td>1.933</td><td>-0.022</td><td>-1.17%</td><td>127/360</td></tr>
+</tbody></table></div>
+<p class="fine">表中時間均以毫秒計。降幅為兩欄平均時間之差除以逐筆平均時間，各列使用未捨入數值計算。</p>
+<details><summary>系統1的10個序號組</summary>
+<div class="scroll"><table><thead><tr><th scope="col">序號</th><th scope="col">次數</th><th scope="col">逐筆</th><th scope="col">聚合</th><th scope="col">平均省時</th><th scope="col">降幅</th><th scope="col">聚合較快</th></tr></thead><tbody>
+<tr><td>1</td><td>12</td><td>1.569</td><td>1.524</td><td>0.046</td><td>2.91%</td><td>3/12</td></tr>
+<tr><td>2</td><td>12</td><td>1.513</td><td>1.580</td><td>-0.067</td><td>-4.45%</td><td>3/12</td></tr>
+<tr><td>3</td><td>12</td><td>1.482</td><td>1.542</td><td>-0.061</td><td>-4.09%</td><td>3/12</td></tr>
+<tr><td>4</td><td>12</td><td>1.465</td><td>1.551</td><td>-0.087</td><td>-5.91%</td><td>4/12</td></tr>
+<tr><td>5</td><td>12</td><td>1.446</td><td>1.486</td><td>-0.041</td><td>-2.81%</td><td>3/12</td></tr>
+<tr><td>6</td><td>12</td><td>1.454</td><td>1.514</td><td>-0.061</td><td>-4.17%</td><td>1/12</td></tr>
+<tr><td>7</td><td>12</td><td>1.491</td><td>1.487</td><td>0.005</td><td>0.31%</td><td>4/12</td></tr>
+<tr><td>8</td><td>12</td><td>1.479</td><td>1.551</td><td>-0.072</td><td>-4.86%</td><td>2/12</td></tr>
+<tr><td>9</td><td>12</td><td>1.449</td><td>1.491</td><td>-0.042</td><td>-2.89%</td><td>2/12</td></tr>
+<tr><td>10</td><td>12</td><td>1.488</td><td>1.478</td><td>0.010</td><td>0.66%</td><td>3/12</td></tr>
+</tbody></table></div>
+<p class="fine">每個序號組量測12次。六個位置各量測兩次，兩次的路徑先後互換。<a href="experiment/runs/primary/group-1/pairs.csv">系統1原始紀錄</a></p></details>
+<details><summary>系統2的10個序號組</summary>
+<div class="scroll"><table><thead><tr><th scope="col">序號</th><th scope="col">次數</th><th scope="col">逐筆</th><th scope="col">聚合</th><th scope="col">平均省時</th><th scope="col">降幅</th><th scope="col">聚合較快</th></tr></thead><tbody>
+<tr><td>1</td><td>12</td><td>2.827</td><td>2.916</td><td>-0.090</td><td>-3.18%</td><td>6/12</td></tr>
+<tr><td>2</td><td>12</td><td>2.671</td><td>2.797</td><td>-0.126</td><td>-4.71%</td><td>5/12</td></tr>
+<tr><td>3</td><td>12</td><td>2.725</td><td>2.464</td><td>0.261</td><td>9.57%</td><td>9/12</td></tr>
+<tr><td>4</td><td>12</td><td>2.409</td><td>2.636</td><td>-0.227</td><td>-9.43%</td><td>4/12</td></tr>
+<tr><td>5</td><td>12</td><td>2.943</td><td>2.749</td><td>0.195</td><td>6.61%</td><td>8/12</td></tr>
+<tr><td>6</td><td>12</td><td>2.521</td><td>2.880</td><td>-0.359</td><td>-14.26%</td><td>4/12</td></tr>
+<tr><td>7</td><td>12</td><td>2.766</td><td>2.681</td><td>0.085</td><td>3.07%</td><td>8/12</td></tr>
+<tr><td>8</td><td>12</td><td>2.661</td><td>2.569</td><td>0.091</td><td>3.44%</td><td>6/12</td></tr>
+<tr><td>9</td><td>12</td><td>2.774</td><td>2.962</td><td>-0.187</td><td>-6.76%</td><td>5/12</td></tr>
+<tr><td>10</td><td>12</td><td>3.250</td><td>2.988</td><td>0.262</td><td>8.07%</td><td>5/12</td></tr>
+</tbody></table></div>
+<p class="fine">每個序號組量測12次。六個位置各量測兩次，兩次的路徑先後互換。<a href="experiment/runs/primary/group-2/pairs.csv">系統2原始紀錄</a></p></details>
+<details><summary>系統3的10個序號組</summary>
+<div class="scroll"><table><thead><tr><th scope="col">序號</th><th scope="col">次數</th><th scope="col">逐筆</th><th scope="col">聚合</th><th scope="col">平均省時</th><th scope="col">降幅</th><th scope="col">聚合較快</th></tr></thead><tbody>
+<tr><td>1</td><td>12</td><td>1.459</td><td>1.514</td><td>-0.055</td><td>-3.79%</td><td>1/12</td></tr>
+<tr><td>2</td><td>12</td><td>1.517</td><td>1.506</td><td>0.011</td><td>0.74%</td><td>5/12</td></tr>
+<tr><td>3</td><td>12</td><td>1.495</td><td>1.490</td><td>0.006</td><td>0.37%</td><td>5/12</td></tr>
+<tr><td>4</td><td>12</td><td>1.493</td><td>1.593</td><td>-0.100</td><td>-6.70%</td><td>4/12</td></tr>
+<tr><td>5</td><td>12</td><td>1.576</td><td>1.532</td><td>0.044</td><td>2.76%</td><td>8/12</td></tr>
+<tr><td>6</td><td>12</td><td>1.496</td><td>1.481</td><td>0.015</td><td>1.03%</td><td>6/12</td></tr>
+<tr><td>7</td><td>12</td><td>1.475</td><td>1.494</td><td>-0.019</td><td>-1.28%</td><td>2/12</td></tr>
+<tr><td>8</td><td>12</td><td>1.498</td><td>1.512</td><td>-0.013</td><td>-0.89%</td><td>3/12</td></tr>
+<tr><td>9</td><td>12</td><td>1.458</td><td>1.518</td><td>-0.060</td><td>-4.10%</td><td>2/12</td></tr>
+<tr><td>10</td><td>12</td><td>1.476</td><td>1.507</td><td>-0.031</td><td>-2.13%</td><td>3/12</td></tr>
+</tbody></table></div>
+<p class="fine">每個序號組量測12次。六個位置各量測兩次，兩次的路徑先後互換。<a href="experiment/runs/primary/group-3/pairs.csv">系統3原始紀錄</a></p></details>
+</section>
+<p class="fine">同系統的10個序號共用車輛金鑰。計時包括路側篩選、向量加總及伺服器驗章，不含封裝、傳輸與等待。閱讀說明見<a href="README.txt">README.txt</a>。</p></main></body></html>

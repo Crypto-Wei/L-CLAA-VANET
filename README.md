@@ -1,40 +1,46 @@
 # L-CLAA｜具條件式隱私保護之格基無憑證車載網路聚合認證機制實作與效能分析
 
-**高等密碼學期末專題 · Advanced Cryptography Final Project · v1.0.0**  
-Implementation and Performance Evaluation of Lattice-Based Certificateless Aggregate Authentication with Conditional Privacy Preservation for VANETs
+**高等密碼學期末專題 · 陳駿瑋**
 
-[10頁技術報告](docs/Final_Report.pdf) · [安裝與編譯](docs/INSTALLATION.md) · [測試與重現](docs/VERIFICATION.md) · [論文與程式對照](docs/IMPLEMENTATION.md) · [個人貢獻與引用](docs/CONTRIBUTIONS.md)
+Implementation and Performance Analysis of Lattice-Based Certificateless Aggregate Authentication with Conditional Privacy Preservation for Vehicular Ad Hoc Networks
+
+**[18頁定稿PDF](docs/Final_Report.pdf)** · [原測與補測資料包（ZIP）](docs/L-CLAA-data.zip) · [查閱補測資料](L-CLAA-data/) · [執行與驗證](docs/VERIFICATION.md) · [安裝](docs/INSTALLATION.md) · [個人貢獻與引用](docs/CONTRIBUTIONS.md)
 
 5分鐘展示影片尚未發布，完成後將在此提供連結。
 
 ## 研究問題
 
-當多輛車同時通報前方急煞，接收端要花多少時間確認每筆訊息？將多筆簽章合併後，傳輸量也會等比例下降嗎？
+100輛車同時通報前方急煞，路側單元先合併簽章，再由伺服器一起驗證，總共能省下多少時間？如果讓接收端重建其中一個公鑰矩陣，封包長度與解碼時間會一起減半嗎？
 
-本專題以C++20模擬車載隨意網路（VANET），讓兩種驗章方式處理同一批已簽訊息。**每批100筆時，驗證時間減少76.04%，應用層封裝長度減少8.80%。** 聚合後，伺服器只需將公開矩陣乘上加總向量一次，但每筆訊息的公鑰和承諾值仍須傳送。
+本專題用C++20在同一台Apple M6上模擬車載隨意網路（VANET）。每次配對都讓兩條流程驗證同一批簽章，聚合流程計入路側篩選、加總及伺服器驗章。下表各列的批次大小都是100筆。
+
+| 比較項目 | 比較基準 | 實測結果 | 降幅 | 定稿與資料 |
+|---|---:|---:|---:|---|
+| 原測驗章，30次配對 | 逐筆173.728毫秒 | 聚合41.625毫秒 | **76.04%** | [表5、表A1](data/full/batch.csv) |
+| 補測驗章，360次配對 | 逐筆197.266毫秒 | 聚合45.733毫秒 | **76.82%** | [表6](L-CLAA-data/summary/by_count.csv) |
+| 雙矩陣格式，合併簽章 | 逐筆230.415MB | 聚合210.138MB | **8.80%** | [表7](data/full/wire.csv) |
+| 聚合封包，改傳一個矩陣 | 雙矩陣210.138MB | 單矩陣105.281MB | **49.90%** | [表9](L-CLAA-data/summary/by_format.csv) |
+| 同一批封包的解碼時間 | 雙矩陣374.206毫秒 | 單矩陣365.943毫秒 | **2.21%** | [表9](L-CLAA-data/summary/by_format.csv) |
+
+1MB為1,000,000位元組。兩種格式的接收端都要計算第二個矩陣，分別用於核對和重建。因此，封包雖然縮短近一半，解碼時間只縮短2.21%。每批僅一筆時，聚合在原測與補測分別平均多花0.016及0.022毫秒。
 
 主要依據為D. Zhu與Y. Guan的[〈Lattice-Based Certificateless Aggregate Authentication Scheme With Conditional Privacy-Preserving for VANET〉](https://doi.org/10.1109/JIOT.2025.3623886)，刊於*IEEE Internet of Things Journal*，第12卷第24期，頁55486–55501，2025年。程式依第IV節的10個演算法實作主要流程。
 
-## 系統架構與認證流程
+## 如何核對報告
 
-![從TA核發部分私鑰、車輛簽章、RSU聚合到AS驗章，必要時由TA查詢身分](docs/images/architecture.png)
-
-1. **可信任機構（TA）** 建立公開矩陣與格陷門，登錄車輛身分及假名，核對申請後核發部分私鑰。必要時可依假名查回註冊身分。
-2. **車載單元（OBU）** 自選秘密值，核對TA的部分私鑰後組成完整金鑰，以假名簽署通報。此流程不需為每把公鑰另附憑證。
-3. **路側單元（RSU）** 逐筆檢查時間戳與回應向量的範數，加總合格項目的回應向量。
-4. **應用伺服器（AS）** 逐筆重算挑戰向量和公鑰乘積，再核對整批等式。整批驗章失敗時，無法直接指出出錯的那一筆。
-
-![逐筆路徑對每筆執行矩陣乘法，聚合路徑由RSU加總後交給AS一次相乘](docs/images/verification.png)
-
-## 快速執行
-
-解壓後在`L-CLAA-VANET`目錄開啟終端機。若只想核對報告數字，使用Python 3標準函式庫即可。
+下載整個專案，進入包含`README.md`和`Makefile`的根目錄。使用Python 3.9以上版本及標準函式庫執行下列指令。
 
 ```sh
-python3 tools/verify_results.py --checksums
+python3 tools/verify_results.py --all
 ```
 
-這個指令核對交付檔案的SHA-256、重算3筆公開簽章與1筆聚合簽章、檢查既有測試紀錄，並從5份原始CSV重建4份統計表。最後應顯示`[PASS] Report data verified. No new benchmark was run.`
+指令會校驗交付檔案，核對公開簽章及儲存的測試紀錄，重算原測的4張統計表，再逐檔比對ZIP和`L-CLAA-data/`中的93個檔案。最後會重算補測資料包的12張統計表，核對離線網頁，並顯示以下結果。
+
+```text
+[PASS] Baseline and supplementary results verified. No new benchmark was run.
+```
+
+若只下載[獨立資料包](docs/L-CLAA-data.zip)，完整解壓後開啟`L-CLAA-data/數據核對.html`，或在該目錄執行`python3 recheck.py`。詳細步驟見[附錄A.2的操作說明](L-CLAA-data/README.txt)及[逐項核對結果](L-CLAA-data/核對結果.txt)。
 
 在已安裝Xcode Command Line Tools的macOS上，可用以下指令實際編譯並執行兩種規模的測試。
 
@@ -57,7 +63,7 @@ make
 | 重新編碼與解碼 | 6種批次均可還原並通過聚合驗章 | [實測長度](data/full/wire.csv) |
 
 <details>
-<summary>查看報告第6頁圖3的完整終端機截圖</summary>
+<summary>查看定稿內頁第9頁圖3的完整終端機截圖</summary>
 
 ![完整規模的25項功能測試及NTL與GMP大整數核對結果](data/screens/terminal-full.png)
 
@@ -74,9 +80,22 @@ make
 | 通報延遲 | 距接收時刻5秒的通報通過，超過5秒或來自未來的通報被拒絕。時間窗內的重複通報未納入測試。 |
 | 合併後的資料遭改動 | 受測的訊息或加總向量遭修改時，AS拒絕整批。AS依賴RSU執行前置檢查。 |
 
-實驗假設TA妥善保管註冊資料與陷門，且金鑰核發通道受到保護。**功能測試只確認受測輸入的判定符合預期，無法證明此實作具備原論文的安全性。** 本專題使用合成資料及單機模擬，適合教學與重現實驗。完整討論見[技術報告](docs/Final_Report.pdf)第6.3節。
+實驗假設TA妥善保管註冊資料與陷門，且金鑰核發通道受到保護。25項功能測試記錄程式對受測輸入的判定。[定稿第6.3節](docs/Final_Report.pdf)另列原論文的安全假設與理論主張，第5.4節說明本實作的有限精度取樣等差異。
 
-## 效能比較
+## 系統架構與認證流程
+
+![從TA核發部分私鑰、車輛簽章、RSU聚合到AS驗章，必要時由TA查詢身分](docs/images/architecture.png)
+
+1. **可信任機構（TA）** 建立公開矩陣與格陷門，登錄車輛身分及假名，核對申請後核發部分私鑰。必要時可依假名查回註冊身分。
+2. **車載單元（OBU）** 自選秘密值，核對TA的部分私鑰後組成完整金鑰，以假名簽署通報。此流程不需為每把公鑰另附憑證。
+3. **路側單元（RSU）** 逐筆檢查時間戳與回應向量的範數，加總合格項目的回應向量。
+4. **應用伺服器（AS）** 逐筆重算挑戰向量和公鑰乘積，再核對整批等式。整批驗章失敗時，無法直接指出出錯的那一筆。
+
+![逐筆路徑對每筆執行矩陣乘法，聚合路徑由RSU加總後交給AS一次相乘](docs/images/verification.png)
+
+## 逐筆驗章與聚合驗章
+
+### 原測（12月26日，表5）
 
 100輛模擬車各簽署10筆64位元組的通報。1,000筆簽章平均耗時12.695毫秒，單筆驗章平均耗時1.636毫秒。批次實驗另取每車第一筆簽章，每種批次配對量測30回合，兩條路徑各先執行15次。
 
@@ -95,17 +114,45 @@ make
 
 [逐回合紀錄](data/full/batch.csv) · [批次統計](data/summary/batch_summary.csv) · [單筆運算統計](data/summary/operations.csv) · [簽章取樣次數分布](data/figures/trials.png)
 
-## 通訊成本
+### 補測（12月29日，表6）
+
+重新建置3組系統，每組產生100組車輛金鑰並簽署1,000筆通報。每組系統按通報序號形成10組樣本，每組樣本測量6種批次大小，各12次配對，合計2,160次。同一系統的10組樣本共用車輛金鑰。
+
+| 每批筆數 | 逐筆平均（毫秒） | 聚合合計（毫秒） | 時間降幅 | 聚合較快次數 |
+|---:|---:|---:|---:|---:|
+| 1 | 1.911 | 1.933 | -1.17% | 127/360 |
+| 20 | 38.568 | 9.747 | 74.73% | 360/360 |
+| 40 | 77.747 | 18.247 | 76.53% | 360/360 |
+| 60 | 116.268 | 27.110 | 76.68% | 360/360 |
+| 80 | 158.899 | 37.169 | 76.61% | 360/360 |
+| 100 | 197.266 | 45.733 | 76.82% | 360/360 |
+
+100筆時的三組降幅為74.38%、79.23%與74.57%。第2組逐筆驗章平均耗時291.297毫秒，另兩組約150毫秒。合併平均時間計算的降幅為76.82%，30組樣本各自降幅的中位數為74.61%。表6保留全部回合。
+
+[事前量測計畫](L-CLAA-data/experiment/protocol-plan.txt) · [三組原始紀錄](L-CLAA-data/experiment/runs/primary/) · [各系統統計](L-CLAA-data/summary/by_system.csv) · [各序號統計](L-CLAA-data/summary/by_set.csv) · [量測順序](L-CLAA-data/summary/order_pairs.csv)
+
+## 封裝長度與編解碼時間
 
 ![逐筆與聚合封裝長度比較，100筆分別為230.4及210.1MB](data/figures/wire.png)
 
-100筆逐筆封裝共230,414,800位元組，聚合後為210,138,412位元組。省下的20,276,388位元組來自99份標頭與回應向量。兩個公鑰矩陣仍須逐筆保留，因此資料量的降幅小於驗章時間的降幅。圖中1MB為1,000,000位元組。[原始長度](data/full/wire.csv)與[實測及論文估算對照](data/summary/bytes.csv)均可查閱。
+原測的雙矩陣格式逐筆傳送X與U，每個矩陣元素占32位元。100筆由逐筆封裝230,414,800位元組減至聚合封裝210,138,412位元組，省去99份標頭與回應向量。這個8.80%的降幅以逐筆封裝總長為基準。
+
+補測固定同一批聚合簽章，改為只傳X，由接收端重建U。聚合封包縮至105,280,812位元組，比原雙矩陣聚合封包少104,857,600位元組，降幅49.90%。兩種格式各測60次，120次均成功解碼並通過驗章。
+
+| 每批100筆 | 平均編碼（毫秒） | 平均解碼（毫秒） | 解碼後平均驗章（毫秒） |
+|---|---:|---:|---:|
+| 傳X與U | 5.190 | 374.206 | 36.766 |
+| 只傳X | 2.685 | 365.943 | 36.465 |
+
+封裝實驗的驗章在解碼後單獨計時。表6比較的是逐筆驗章與路側、伺服器的合計處理時間。兩組計時各有獨立的原始紀錄。
+
+[原測封包](data/full/wire.csv) · [文獻估值對照](data/summary/bytes.csv) · [兩種格式統計](L-CLAA-data/summary/by_format.csv) · [封裝程式](L-CLAA-data/experiment/src/codec.hpp)
 
 ## 原論文與實作差異
 
 完整規模採用論文的n = 512、q = 2²⁵與k = 512，計算得m = 25,600。縮小規模供逐項驗算。部分私鑰與簽章的取樣參數、5秒時間窗、64位元組訊息及整數編碼均由本專題設定。
 
-測量涵蓋同一台Apple M6電腦上的CPU運算。封裝長度另計，計時排除網路傳輸、集批等待及封包編解碼。這些結果只比較本機的兩條路徑，無法直接推算道路上的端到端延遲。[實作對照表](docs/IMPLEMENTATION.md)詳列10個演算法、參數依據與簡化範圍。
+原測與補測在同一台Apple M6電腦上進行。驗章比較排除網路傳輸及集批等待，封包編解碼另行量測。[實作對照表](docs/IMPLEMENTATION.md)詳列10個演算法、參數依據與簡化範圍。
 
 ## 專案目錄
 
@@ -115,11 +162,16 @@ make
 | [tests/](tests/) | 功能測試、NTL與GMP大整數核對、Python獨立驗證 |
 | [tools/](tools/) | 選用函式庫建置、資料查核、統計與繪圖 |
 | [data/](data/) | 公開測試樣本、原始CSV、統計表、執行紀錄、圖表與截圖 |
-| [docs/](docs/) | 10頁報告、架構圖、驗章流程圖及四份操作與說明文件 |
+| [L-CLAA-data/](L-CLAA-data/) | 可獨立執行的原測與補測程式、三組原始資料、12張統計表與離線核對頁 |
+| [docs/](docs/) | 18頁定稿、補測ZIP、實作對照、驗證及安裝指南、貢獻與引用 |
 | [Makefile](Makefile) · [run_demo.command](run_demo.command) · [SHA256SUMS](SHA256SUMS) | 編譯、快速示範及檔案校驗 |
 
 ## 個人貢獻、AI協助與參考來源
 
-本人選定Zhu與Guan的論文，確定研究方向與比較範圍，要求釐清參數及簡化處，並確認實驗規劃與報告架構。OpenAI Codex協助整理文獻、撰寫C++與Python程式、測試與計時、核對數據、繪圖、編排報告及整理程式包。
+本人選定論文，決定先驗證程式再撰寫報告，要求比較參數與簡化步驟、審閱展示內容，並採納補測方案。OpenAI Codex協助整理文獻、設計量測順序、撰寫與執行程式、核算數據、製作圖表、撰稿及整理程式包。完整分工見定稿內頁第15頁和[貢獻說明](docs/CONTRIBUTIONS.md)。
 
 格陷門與原像取樣參考[Micciancio與Peikert](https://doi.org/10.1007/978-3-642-29011-4_41)，拒絕取樣參考[Lyubashevsky](https://doi.org/10.1007/978-3-642-29011-4_43)。[貢獻與來源說明](docs/CONTRIBUTIONS.md)收錄報告的7筆文獻及第三方軟體來源。
+
+## 版本與圖表對照
+
+[18頁定稿](docs/Final_Report.pdf)收錄原測和補測。第7章的表5、表7與附錄A對應v1.0.0原測，表6和表9收錄補測，表8列出實作與原論文各欄位的差額。[10頁原測稿](docs/archive/Report_v1.0.0.pdf)留供核對舊版頁碼，兩版對照見[驗證指南](docs/VERIFICATION.md)。

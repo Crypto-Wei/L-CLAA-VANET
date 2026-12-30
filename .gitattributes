@@ -6,3 +6,6 @@ data/** -text
 *.bin binary
 SHA256SUMS text eol=lf
 
+# Preserve every byte of the accompanying reproducibility package.
+L-CLAA-data/** -text
+*.zip binary

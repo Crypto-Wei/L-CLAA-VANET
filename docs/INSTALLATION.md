@@ -2,11 +2,11 @@
 
 # 安裝與編譯
 
-解壓縮後，在含有`Makefile`與`README.md`的`L-CLAA-VANET`資料夾開啟終端機。下列指令都從這個目錄執行。
+從GitHub下載整個專案或用Git複製後，進入含有`README.md`、`Makefile`及`L-CLAA-data/`的根目錄。若單獨取得[補測ZIP](L-CLAA-data.zip)，請改用[資料包指南](../L-CLAA-data/README.txt)。
 
 | 目的 | 需要的環境 | 第一個指令 |
 |---|---|---|
-| 核對報告數字及公開樣本 | Python 3標準函式庫 | `python3 tools/verify_results.py --checksums` |
+| 核對報告數字及公開樣本 | Python 3.9以上標準函式庫 | `python3 tools/verify_results.py --all` |
 | 測試、計時或執行快速示範 | macOS、Xcode Command Line Tools，示範另用系統Python 3 | `make` |
 | 重現報告圖3的大整數驗證 | C++環境、NTL 11.6.0、GMP 6.3.0 | 請依下方安裝位置選擇建置方式 |
 | 重畫報告及補充圖表 | Python 3.12、Matplotlib 3.10.9、NumPy 2.5.5、繁中字型 | `python3.12 -m venv .venv` |
@@ -15,10 +15,10 @@
 
 ```sh
 python3 --version
-python3 tools/verify_results.py --checksums
+python3 tools/verify_results.py --all
 ```
 
-這一步已在Python 3.9.6與3.12環境測試，不需另外安裝套件，也不會寫回`data/`。如只想比對檔案，在macOS也可以執行`shasum -a 256 -c SHA256SUMS`。編輯過文件或程式後，請用`python3 tools/verify_results.py`單獨查核資料。
+這一步使用Python標準函式庫，會比對ZIP及展開後的檔案，重算原測與補測，並保留原始紀錄。如只想比對檔案，在macOS也可以執行`shasum -a 256 -c SHA256SUMS`。`python3 tools/verify_results.py`只重算原測。補測包也可單獨執行`python3 L-CLAA-data/recheck.py`。
 
 ## 2. 編譯C++程式
 
@@ -39,6 +39,16 @@ make check-full
 ```
 
 `make`產生`lclaa`。後兩個目標分別執行`./lclaa test small`及`./lclaa test full`。完整規模需數GB可用記憶體，建立系統參數時會暫時沒有輸出。快速示範可直接執行`./run_demo.command`。若解壓工具沒有保留執行權限，可改用`zsh run_demo.command`。
+
+### 編譯補測程式
+
+在專案根目錄執行下列指令。最後一行以縮小規模測試配對程序與封裝流程，輸出目錄必須是新名稱。重做完整的三組量測請見[驗證指南](VERIFICATION.md)。
+
+```sh
+cd L-CLAA-data/experiment
+make study
+./study small 1 example-run
+```
 
 ## 3. 選用大整數核對
 

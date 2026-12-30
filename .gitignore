@@ -25,3 +25,17 @@ __pycache__/
 /runs/
 /build/
 
+
+# Generated locally when following the supplementary guide.
+/L-CLAA-data/lclaa
+/L-CLAA-data/lclaa-ntl
+/L-CLAA-data/lclaa-san
+/L-CLAA-data/experiment/study
+/L-CLAA-data/experiment/example-run*/
+/L-CLAA-data/experiment/new-results*/
+/L-CLAA-data/my-run*/
+/L-CLAA-data/new-tables*/
+/L-CLAA-data/fixture
+/L-CLAA-data/payloads
+/L-CLAA-data/new-x.bin
+/L-CLAA-data/new-payloads.csv

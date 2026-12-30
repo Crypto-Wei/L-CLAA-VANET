@@ -1,0 +1,9 @@
+Apple M6
+17179869184 bytes of physical memory
+12 CPU cores
+ProductName:		macOS
+ProductVersion:		27.2.1
+BuildVersion:		26B131
+Apple clang version 21.0.0 (clang-2100.4.1.1)
+Target: arm64-apple-darwin27.2.0
+Thread model: posix

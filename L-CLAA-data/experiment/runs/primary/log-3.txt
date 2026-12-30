@@ -1,0 +1,36 @@
+Group 3 | 100 cars | ten 64-byte reports per car | new system and keys
+profile=full  n=512  m=25600  q=2^25  k=512  s_key=2048  s_sign=2^48
+[PASS] system initialized 9054.559 ms
+[PASS] 10 keys | 100 signatures
+[PASS] 20 keys | 200 signatures
+[PASS] 30 keys | 300 signatures
+[PASS] 40 keys | 400 signatures
+[PASS] 50 keys | 500 signatures
+[PASS] 60 keys | 600 signatures
+[PASS] 70 keys | 700 signatures
+[PASS] 80 keys | 800 signatures
+[PASS] 90 keys | 900 signatures
+[PASS] 100 keys | 1000 signatures
+[PASS] round 1: 60 pairs
+[PASS] round 2: 120 pairs
+[PASS] round 3: 180 pairs
+[PASS] round 4: 240 pairs
+[PASS] round 5: 300 pairs
+[PASS] round 6: 360 pairs
+[PASS] round 7: 420 pairs
+[PASS] round 8: 480 pairs
+[PASS] round 9: 540 pairs
+[PASS] round 10: 600 pairs
+[PASS] round 11: 660 pairs
+[PASS] round 12: 720 pairs
+[PASS] wire 1/10: both formats, both orders
+[PASS] wire 2/10: both formats, both orders
+[PASS] wire 3/10: both formats, both orders
+[PASS] wire 4/10: both formats, both orders
+[PASS] wire 5/10: both formats, both orders
+[PASS] wire 6/10: both formats, both orders
+[PASS] wire 7/10: both formats, both orders
+[PASS] wire 8/10: both formats, both orders
+[PASS] wire 9/10: both formats, both orders
+[PASS] wire 10/10: both formats, both orders
+RESULT: 100 keys | 1000 signatures | 720 timed pairs | 40 frames | ALL PASS
