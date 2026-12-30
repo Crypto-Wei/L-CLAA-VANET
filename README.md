@@ -4,9 +4,9 @@
 
 Implementation and Performance Analysis of Lattice-Based Certificateless Aggregate Authentication with Conditional Privacy Preservation for Vehicular Ad Hoc Networks
 
-**[18頁定稿PDF](docs/Final_Report.pdf)** · [原測與補測資料包（ZIP）](docs/L-CLAA-data.zip) · [查閱補測資料](L-CLAA-data/) · [執行與驗證](docs/VERIFICATION.md) · [安裝](docs/INSTALLATION.md) · [個人貢獻與引用](docs/CONTRIBUTIONS.md)
+**[18頁定稿PDF](docs/Final_Report.pdf)** · **[觀看5分鐘成果展示影片（YouTube，繁體中文字幕）](https://youtu.be/oZH3uR_f4sI)**
 
-5分鐘展示影片尚未發布，完成後將在此提供連結。
+[原測與補測資料包（ZIP）](docs/L-CLAA-data.zip) · [查閱補測資料](L-CLAA-data/) · [執行與驗證](docs/VERIFICATION.md) · [安裝](docs/INSTALLATION.md) · [個人貢獻與引用](docs/CONTRIBUTIONS.md)
 
 ## 研究問題
 
