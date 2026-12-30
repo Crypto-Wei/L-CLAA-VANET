@@ -1,4 +1,4 @@
-[專題首頁](../README.md) · [安裝與編譯](INSTALLATION.md) · [18頁定稿](Final_Report.pdf)
+[專題首頁](../README.md) · [安裝與編譯](INSTALLATION.md) · [17頁定稿](Final_Report.pdf)
 
 # 測試、驗證與實驗重現
 
@@ -188,7 +188,7 @@ RESULT: 100 keys | 1000 signatures | 720 timed pairs | 40 frames | ALL PASS
 
 ## 7. 定稿、原測稿與原始資料對照
 
-[定稿](Final_Report.pdf)共18頁，以下使用印在頁尾的頁碼。PDF閱讀器將封面列為第1頁，因此內頁第9頁是檔案中的第10頁。[10頁原測稿](archive/Report_v1.0.0.pdf)與v1.0.0的配對量測供核對早期結果。
+[定稿](Final_Report.pdf)共17頁，以下使用印在頁尾的頁碼。PDF閱讀器將封面列為第1頁，因此內頁第9頁是檔案中的第10頁。[10頁原測稿](archive/Report_v1.0.0.pdf)與v1.0.0的配對量測供核對早期結果。
 
 | 定稿內頁 | 10頁原測稿 | 核對內容與原始資料 |
 |---|---|---|
@@ -202,6 +202,7 @@ RESULT: 100 keys | 1000 signatures | 720 timed pairs | 40 frames | ALL PASS
 | 13，表7、圖5 | 9，表6、圖5 | [原測封裝](../data/full/wire.csv)、[文獻估值](../data/summary/bytes.csv) |
 | 14，表8、表9 | 定稿新增 | [欄位差額](../L-CLAA-data/baseline.py)、[封裝格式統計](../L-CLAA-data/summary/by_format.csv)及[單矩陣樣本](../L-CLAA-data/data/example/batch-x.bin) |
 | 15–16 | 10 | 研究結論、[個人貢獻、AI協助與文獻](CONTRIBUTIONS.md) |
-| 17，表A1 | 定稿新增 | [原測配對](../data/full/batch.csv)中`count=100`的30列，依`rep`排列 |
+
+要核對表5最後一列，請在[原測配對紀錄](../data/full/batch.csv)中篩選`count=100`，再按`rep`排列30回合。可在[核對結果](../L-CLAA-data/核對結果.txt)的「100筆配對時間」查看逐筆、聚合與時間差。
 
 統計表另保留[各項運算](../data/summary/operations.csv)與[取樣次數分布](../data/summary/attempts.csv)。樣本標準差使用N−1作分母，P95取升冪排序後第⌈0.95N⌉筆。加速倍率為逐筆平均時間除以聚合平均總時間，降幅為1減去上述倍率的倒數。所有回合均納入計算。

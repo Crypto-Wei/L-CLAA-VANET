@@ -4,7 +4,7 @@
 
 Implementation and Performance Analysis of Lattice-Based Certificateless Aggregate Authentication with Conditional Privacy Preservation for Vehicular Ad Hoc Networks
 
-**[18頁定稿PDF](docs/Final_Report.pdf)** · **[觀看5分鐘成果展示影片（YouTube，繁體中文字幕）](https://youtu.be/oZH3uR_f4sI)**
+**[17頁定稿PDF](docs/Final_Report.pdf)** · **[觀看5分鐘成果展示影片（YouTube，繁體中文字幕）](https://youtu.be/oZH3uR_f4sI)**
 
 [原測與補測資料包（ZIP）](docs/L-CLAA-data.zip) · [查閱補測資料](L-CLAA-data/) · [執行與驗證](docs/VERIFICATION.md) · [安裝](docs/INSTALLATION.md) · [個人貢獻與引用](docs/CONTRIBUTIONS.md)
 
@@ -16,7 +16,7 @@ Implementation and Performance Analysis of Lattice-Based Certificateless Aggrega
 
 | 比較項目 | 比較基準 | 實測結果 | 降幅 | 定稿與資料 |
 |---|---:|---:|---:|---|
-| 原測驗章，30次配對 | 逐筆173.728毫秒 | 聚合41.625毫秒 | **76.04%** | [表5、表A1](data/full/batch.csv) |
+| 原測驗章，30次配對 | 逐筆173.728毫秒 | 聚合41.625毫秒 | **76.04%** | [表5原始紀錄](data/full/batch.csv) |
 | 補測驗章，360次配對 | 逐筆197.266毫秒 | 聚合45.733毫秒 | **76.82%** | [表6](L-CLAA-data/summary/by_count.csv) |
 | 雙矩陣格式，合併簽章 | 逐筆230.415MB | 聚合210.138MB | **8.80%** | [表7](data/full/wire.csv) |
 | 聚合封包，改傳一個矩陣 | 雙矩陣210.138MB | 單矩陣105.281MB | **49.90%** | [表9](L-CLAA-data/summary/by_format.csv) |
@@ -40,7 +40,7 @@ python3 tools/verify_results.py --all
 [PASS] Baseline and supplementary results verified. No new benchmark was run.
 ```
 
-若只下載[獨立資料包](docs/L-CLAA-data.zip)，完整解壓後開啟`L-CLAA-data/數據核對.html`，或在該目錄執行`python3 recheck.py`。詳細步驟見[附錄A.2的操作說明](L-CLAA-data/README.txt)及[逐項核對結果](L-CLAA-data/核對結果.txt)。
+若只下載[獨立資料包](docs/L-CLAA-data.zip)，完整解壓後開啟`L-CLAA-data/數據核對.html`，或在該目錄執行`python3 recheck.py`。詳細步驟見[資料包操作說明](L-CLAA-data/README.txt)及[逐項核對結果](L-CLAA-data/核對結果.txt)。
 
 在已安裝Xcode Command Line Tools的macOS上，可用以下指令實際編譯並執行兩種規模的測試。
 
@@ -163,15 +163,15 @@ make
 | [tools/](tools/) | 選用函式庫建置、資料查核、統計與繪圖 |
 | [data/](data/) | 公開測試樣本、原始CSV、統計表、執行紀錄、圖表與截圖 |
 | [L-CLAA-data/](L-CLAA-data/) | 可獨立執行的原測與補測程式、三組原始資料、12張統計表與離線核對頁 |
-| [docs/](docs/) | 18頁定稿、補測ZIP、實作對照、驗證及安裝指南、貢獻與引用 |
+| [docs/](docs/) | 17頁定稿、補測ZIP、實作對照、驗證及安裝指南、貢獻與引用 |
 | [Makefile](Makefile) · [run_demo.command](run_demo.command) · [SHA256SUMS](SHA256SUMS) | 編譯、快速示範及檔案校驗 |
 
 ## 個人貢獻、AI協助與參考來源
 
-本人選定論文，決定先驗證程式再撰寫報告，要求比較參數與簡化步驟、審閱展示內容，並採納補測方案。OpenAI Codex協助整理文獻、設計量測順序、撰寫與執行程式、核算數據、製作圖表、撰稿及整理程式包。完整分工見定稿內頁第15頁和[貢獻說明](docs/CONTRIBUTIONS.md)。
+本人選定論文，決定先驗證程式再撰寫報告，要求比較參數與簡化步驟、審閱展示內容，並採納補測方案。OpenAI Codex協助整理文獻、設計量測順序、撰寫與執行程式、核算數據、製作圖表、撰稿及整理程式包。個人貢獻見定稿內頁第15頁，完整分工與對應檔案列於[貢獻說明](docs/CONTRIBUTIONS.md)。
 
 格陷門與原像取樣參考[Micciancio與Peikert](https://doi.org/10.1007/978-3-642-29011-4_41)，拒絕取樣參考[Lyubashevsky](https://doi.org/10.1007/978-3-642-29011-4_43)。[貢獻與來源說明](docs/CONTRIBUTIONS.md)收錄報告的7筆文獻及第三方軟體來源。
 
 ## 版本與圖表對照
 
-[18頁定稿](docs/Final_Report.pdf)收錄原測和補測。第7章的表5、表7與附錄A對應v1.0.0原測，表6和表9收錄補測，表8列出實作與原論文各欄位的差額。[10頁原測稿](docs/archive/Report_v1.0.0.pdf)留供核對舊版頁碼，兩版對照見[驗證指南](docs/VERIFICATION.md)。
+[17頁定稿](docs/Final_Report.pdf)收錄原測和補測。第7章的表5與表7對應v1.0.0原測，表6和表9收錄補測，表8列出實作與原論文各欄位的差額。每批100筆的30回合時間可從[原測紀錄](data/full/batch.csv)篩選`count=100`後依`rep`排序。[10頁原測稿](docs/archive/Report_v1.0.0.pdf)留供核對舊版頁碼，兩版對照見[驗證指南](docs/VERIFICATION.md)。

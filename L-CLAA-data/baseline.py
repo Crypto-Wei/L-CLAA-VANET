@@ -134,7 +134,7 @@ def main():
     print(f'公鑰差額為{delta_count+delta_bitwidth:,}，占聚合封包差額{running-pb:,}的{100*D(delta_count+delta_bitwidth)/(running-pb):.2f}%。')
     print(f'回應向量占單筆長度，論文估值{D(80000)*100/900824:.3f}%，實測{D(204800)*100/2304148:.3f}%。')
     print('以上中間長度是按指定順序推算的數值，最後的累計值與wire.csv一致。')
-    print('\n表A1｜100筆配對時間（毫秒），欄位依序為回合、順序、逐筆、聚合、差值')
+    print('\n表5原始紀錄｜100筆配對時間（毫秒），欄位依序為回合、順序、逐筆、聚合、差值')
     for i,order,x,y,diff in detail:
         print(f"{i:2}  {order}  {x:8.3f}  {y:7.3f}  {diff:8.3f}")
     print('\n核對完成。計算取自原有紀錄，未重新計時。')
